@@ -1,0 +1,82 @@
+:root {
+  font-family: 'Inter Variable', Inter, Arial, sans-serif;
+  --font-ui: 'Inter Variable', Inter, Arial, sans-serif;
+  --font-editorial: 'Bodoni Moda Variable', 'Bodoni MT', Didot, Georgia, serif;
+  --paper: #fbf9f5;
+  --ivory: #fffdfa;
+  --cream: #f1ebe2;
+  --charcoal: #29241e;
+  --muted: #625950;
+  --champagne: #a87643;
+  --gold-text: #79502a;
+  --warm-border: #e5ded4;
+  --footer: #2c2723;
+  --admin-bg: #f3f6fc;
+  --admin-surface: #fff;
+  --admin-ink: #151e32;
+  --admin-muted: #4e5e75;
+  --admin-border: #dce3ef;
+  --admin-navy: #16213a;
+  --admin-blue: #244ccc;
+  --focus: #285bce;
+  --radius: 4px;
+  --admin-radius: 11px;
+  --gutter: clamp(20px, 5vw, 80px);
+  --container: 1280px;
+  color: var(--charcoal);
+  background: var(--ivory);
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
+p { line-height: 1.55; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .22em; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+.skip-link { position: absolute; z-index: 10; top: 12px; left: 12px; transform: translateY(-200%); background: white; color: #15213a; padding: 10px 16px; }
+.skip-link:focus { transform: none; }
+.container { width: min(var(--container), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+.button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.button { padding: 12px 18px; min-height: 43px; border: 1px solid transparent; border-radius: var(--radius); background: var(--button-bg, var(--charcoal)); color: white; font-weight: 650; font-size: .82rem; transition: background .18s, border-color .18s; }
+.button:not(:disabled):hover { background: var(--button-hover, #484039); }
+.button:disabled { color: #fff; background: #655e58; }
+.button-outline { background: transparent; color: inherit; border-color: var(--warm-border); }
+.button-outline:not(:disabled):hover { background: var(--cream); }
+.icon-button { padding: 0; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; color: inherit; }
+.icon-button:not(:disabled):hover { background: #80715d14; }
+.field { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--field-border, var(--warm-border)); padding: 9px 12px; border-radius: var(--radius); background: var(--field-bg, #fffdfa); color: inherit; }
+.field:disabled { opacity: 1; }
+.card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); }
+.badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 5px; font-size: .72rem; font-weight: 650; white-space: nowrap; }
+.badge-neutral { background: #edf0f6; color: #3f4b61; }
+.badge-blue { background: #e9efff; color: #2246ae; }
+.badge-green { background: #e5f6ed; color: #236342; }
+.badge-amber { background: #fff0d8; color: #795010; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; font-size: .8rem; }
+.breadcrumb a { font-weight: 600; }
+.page-header p { margin-top: 8px; }
+.empty-state { padding: 24px 0; }
+.empty-state p { margin: 10px 0 18px; }
+.route-loading { padding: 2rem; }
+dialog { width: min(420px, 90vw); padding: 24px; color: var(--admin-ink); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); }
+dialog::backdrop { background: #101a30a0; }
+dialog p { margin: 14px 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem 1rem;
+  padding: .55rem 1rem;
+  background: var(--cream);
+  color: var(--charcoal);
+  font-size: .8rem;
+  text-align: center;
+}

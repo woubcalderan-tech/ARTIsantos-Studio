@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+docs/reference/
+verification/a2.0/
+.env
+.env.*
+!.env.example
