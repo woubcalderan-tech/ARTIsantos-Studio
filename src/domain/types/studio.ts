@@ -1,3 +1,5 @@
+import type { MerchandiseCategory } from '../catalog-categories'
+
 export type Money = Readonly<{ cents: number; currency: 'USD' }>
 export type ArtworkKind = 'original' | 'print' | 'limited-edition'
 export type Availability = 'available' | 'sold' | 'out-of-stock'
@@ -28,6 +30,7 @@ export interface Artwork {
   title: string
   description: string
   publication: Publication
+  category?: MerchandiseCategory
   media: ArtworkMedia
   variants: readonly [ArtworkVariant, ...ArtworkVariant[]]
 }
@@ -38,6 +41,7 @@ export interface Collection {
   title: string
   description: string
   media: ArtworkMedia
+  preview?: boolean
   artworkIds: readonly string[]
 }
 

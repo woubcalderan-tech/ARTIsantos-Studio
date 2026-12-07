@@ -10,6 +10,7 @@ const root = resolve(output)
 const types = {
   '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
   '.webp': 'image/webp', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 }
 
 createServer(async (request, response) => {

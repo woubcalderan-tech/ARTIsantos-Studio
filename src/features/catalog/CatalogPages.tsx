@@ -2,7 +2,8 @@ import { Link, useLoaderData, useSearchParams } from 'react-router-dom'
 import { paths } from '../../app/router/paths'
 import { ArtworkImage } from '../../components/storefront/ArtworkImage'
 import { ArtworkGrid, CollectionCard } from '../../components/storefront/gallery'
-import { Breadcrumb, ButtonLink, Container, PageHeader } from '../../components/ui/primitives'
+import { Breadcrumb, ButtonLink, Container, EmptyState, PageHeader } from '../../components/ui/primitives'
+import { inCategory, merchandiseCategories, selectCategory } from '../../domain/catalog-categories'
 import type { Artwork, Collection } from '../../domain/types/studio'
 import { formatMoney } from '../../lib/format'
 import { StoreNotFound } from '../support/SupportPages'
@@ -10,12 +11,16 @@ import { StoreNotFound } from '../support/SupportPages'
 export function CatalogPage({ archive = false }: { archive?: boolean }) {
   const artworks = useLoaderData<readonly Artwork[]>()
   const [params] = useSearchParams()
-  const category = params.get('category')
+  const category = archive ? undefined : selectCategory(params.get('category'))
+  const categoryTitle = category === 'limited-editions' ? 'Limited Editions' : category && merchandiseCategories[category]
+  const visibleArtworks = category ? artworks.filter((artwork) => inCategory(artwork, category)) : artworks
   return <Container className="store-page">
     <Breadcrumb previous={{ to: paths.home, label: 'Home' }} current={archive ? 'Archive' : 'Shop'} />
     <PageHeader title={archive ? 'Artwork archive' : 'Shop'} description={archive ? 'Fictional sold originals for reviewing the archive layout.' : 'Explore sample artwork while the full catalog is in development.'} />
-    {category && !archive && <p className="preview-note">Selected category: {category}. Category views are planned for the catalog milestone.</p>}
-    <ArtworkGrid artworks={artworks} />
+    {categoryTitle && <p className="preview-note">Selected category: {categoryTitle}</p>}
+    {category && visibleArtworks.length === 0
+      ? <EmptyState title="No items in this category yet"><ButtonLink className="button-outline" to={paths.shop}>Browse all artwork</ButtonLink></EmptyState>
+      : <ArtworkGrid artworks={visibleArtworks} />}
   </Container>
 }
 
@@ -35,7 +40,12 @@ export function CollectionPage() {
   return <Container className="store-page">
     <Breadcrumb previous={{ to: paths.collections, label: 'Collections' }} current={collection.title} />
     <PageHeader title={collection.title} description={collection.description} />
-    <ArtworkGrid artworks={artworks} />
+    {artworks.length > 0
+      ? <ArtworkGrid artworks={artworks} />
+      : <EmptyState title={collection.preview ? 'Collection preview' : 'Artwork to come'}>
+        <p>{collection.preview ? 'This editorial preview does not contain published artwork.' : 'Artwork will be shared here as the collection develops.'}</p>
+        <ButtonLink className="button-outline" to={paths.collections}>Browse collections</ButtonLink>
+      </EmptyState>}
   </Container>
 }
 

@@ -5,6 +5,11 @@ playwright-report/
 test-results/
 docs/reference/
 verification/a2.0/
+verification/a3.1/
+verification/a3.2/
+verification/a3.3/
+verification/a3.4/
+verification/a3.5/
 .env
 .env.*
 !.env.example

@@ -45,6 +45,27 @@ test('the Pages storefront serves deep links, refreshes, assets and navigation u
 
   await page.goto(deployUrl(baseURL, '/'))
   await expect(page.getByText('Development preview', { exact: true })).toBeVisible()
+  for (const [rel, sizes, file] of [
+    ['icon', '16x16', 'icon-16.png'], ['icon', '32x32', 'icon-32.png'],
+    ['apple-touch-icon', '180x180', 'icon-180.png'],
+  ]) {
+    const iconURL = deployUrl(baseURL, '/brand/' + file)
+    const href = await page.locator(`link[rel="${rel}"][sizes="${sizes}"]`).evaluate((link: HTMLLinkElement) => link.href)
+    expect(href).toBe(iconURL)
+    const response = await page.request.get(href)
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-type']).toContain('image/png')
+  }
+  const manifestURL = await page.locator('link[rel="manifest"]').evaluate((link: HTMLLinkElement) => link.href)
+  expect(manifestURL).toBe(deployUrl(baseURL, '/brand/site.webmanifest'))
+  const manifestResponse = await page.request.get(manifestURL)
+  expect(manifestResponse.ok()).toBe(true)
+  const manifest = await manifestResponse.json()
+  expect(new URL(manifest.start_url, manifestURL).href).toBe(base.href)
+  expect(manifest.icons.map(({ sizes }: { sizes: string }) => sizes)).toEqual(['192x192', '512x512'])
+  for (const { src } of manifest.icons) {
+    expect((await page.request.get(new URL(src, manifestURL).href)).ok()).toBe(true)
+  }
   const loadedFonts = await page.evaluate(async () => (await Promise.all([
     document.fonts.load('16px "Inter Variable"'),
     document.fonts.load('24px "Bodoni Moda Variable"'),

@@ -29,9 +29,22 @@ it('moves between carousel slides and wraps without autoplay', async () => {
   expect(screen.getByRole('heading', { name: 'First slide' })).toBeTruthy()
 })
 
-it('clearly disables newsletter enrollment', () => {
+it('validates email input and clears a valid preview submission without reporting enrollment', async () => {
+  const user = userEvent.setup()
   render(<NewsletterSection />)
-  expect((screen.getByRole('textbox', { name: 'Newsletter email address' }) as HTMLInputElement).disabled).toBe(true)
-  expect((screen.getByRole('button', { name: 'Subscribe' }) as HTMLButtonElement).disabled).toBe(true)
-  expect(screen.getByText(/subscriptions are unavailable/)).toBeTruthy()
+  const email = screen.getByRole('textbox', { name: 'Newsletter email address' }) as HTMLInputElement
+  const subscribe = screen.getByRole('button', { name: 'Subscribe' })
+  const status = screen.getByRole('status')
+  expect(status.textContent).toMatch(/subscriptions are unavailable/)
+  expect(email.validity.valueMissing).toBe(true)
+  await user.type(email, 'invalid')
+  await user.click(subscribe)
+  expect(email.validity.typeMismatch).toBe(true)
+  expect(email.value).toBe('invalid')
+  await user.clear(email)
+  await user.type(email, 'reader@example.com')
+  expect(email.validity.valid).toBe(true)
+  await user.click(subscribe)
+  expect(email.value).toBe('')
+  expect(status.textContent).toMatch(/subscriptions are unavailable.*email field was cleared/)
 })

@@ -12,6 +12,7 @@ Paths are provisional and centralized in `src/app/router/paths.ts`. One registry
 | `/artwork/:slug` | Storefront | Public | Sample detail or not found | A5 |
 | `/archive` | Storefront | Public | Sold artwork sample | A5 |
 | `/about` | Storefront | Public | Studio placeholder | A6 |
+| `/journal` | Storefront | Public | Journal placeholder | A6 |
 | `/contact` | Storefront | Public | Contact placeholder | A6 |
 | `/inquiries` | Storefront | Public | Inquiry placeholder | A5–A7 |
 | `/faq` | Storefront | Public | Customer care placeholder | A6 |
@@ -37,4 +38,6 @@ Paths are provisional and centralized in `src/app/router/paths.ts`. One registry
 | `/admin-demo/{catalog,orders,customers,finance,settings}` | Admin Central demo | Public, Pages preview only | Read-only department previews | A2.1 |
 | `*` | Storefront | Public | Not-found page with recovery link | A11 |
 
-Sample collection slugs are `coastal-essence` and `material-studies`. Artwork examples include `luminous-path`, `textured-calm`, `still-waters`, `gilded-tide`, `coastal-light` and `low-tide-study`. Homepage category links carry a provisional query parameter to the shop. The shop acknowledges the category and displays its shared sample grid.
+Sample collection slugs include `coastal-essence` and `material-studies`. The A3.3 carousel links to `natural-forms`, `organic-expressions` and `timeless-patina` through the same collection detail route. The latter two entries are editorial previews. None of the three new entries has verified artwork memberships. Artwork examples include `luminous-path`, `textured-calm`, `still-waters`, `gilded-tide`, `coastal-light` and `low-tide-study`. A3.2 homepage merchandise links use the existing `/shop?category=…` query. Shop filters its published sample grid and shows an empty state for recognized categories without entries. Legacy Resin Paintings and Limited Editions links remain recognized. Bespoke Commissions opens `/inquiries?subject=bespoke-commissions`, which identifies the subject and links to the studio contact preview.
+
+The A3.4 workshop links reuse `/about?workshop=resin-studio`, `/about?workshop=paper-workshop`, and `/about?workshop=paint-atelier`. A known workshop shows its title and description on the existing Studio template. The base Studio URL and unknown values show the general Studio placeholder.

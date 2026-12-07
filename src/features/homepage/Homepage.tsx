@@ -1,35 +1,45 @@
-import { useLoaderData } from 'react-router-dom'
 import { collectionPath, paths } from '../../app/router/paths'
-import { ArtworkGrid, CategoryCard } from '../../components/storefront/gallery'
-import { EditorialSection, HeroBanner, NewsletterSection, SectionHeading, type HeroSlide } from '../../components/storefront/editorial'
-import { Container } from '../../components/ui/primitives'
-import type { Artwork } from '../../domain/types/studio'
+import { EditorialCarousel, type EditorialSlide } from '../../components/storefront/EditorialCarousel'
+import { featuredCollections } from '../../data/fixtures/featured-collections'
+import { ArtworkImage } from '../../components/storefront/ArtworkImage'
+import { ButtonLink } from '../../components/ui/primitives'
 import { localArtworkMedia as image } from '../../lib/artwork-media'
 
-const slides: readonly [HeroSlide, ...HeroSlide[]] = [
-  { eyebrow: 'The curated series', title: 'A different perspective.', description: 'A rotating selection of exclusive artwork and featured collections.', media: image('hero'), to: collectionPath('material-studies') },
-  { eyebrow: 'Featured collection', title: 'Where the tide slows.', description: 'An exploration of the shoreline and the textures it leaves behind.', media: image('shore'), to: collectionPath('coastal-essence') },
-  { eyebrow: 'Studio collection', title: 'Studies in texture.', description: 'Layered surfaces, subtle contrasts and quiet forms.', media: image('folds'), to: collectionPath('material-studies') },
-]
-const categories = [
-  { title: 'Resin Paintings', image: 'luminous' }, { title: 'Papier-Mâché Art', image: 'folds' },
-  { title: 'Fine Art Prints', image: 'waters' }, { title: 'Limited Editions', image: 'gilded' },
-]
+import { CraftsmanshipSection } from './CraftsmanshipSection'
+import { HomepageClosing } from './HomepageClosing'
+import { HomepageCollections } from './HomepageCollections'
+
+const featuredSlides: readonly EditorialSlide[] = featuredCollections.map((collection) => ({
+  ...collection,
+  eyebrow: 'FEATURED COLLECTION',
+  label: 'VIEW THE COLLECTION',
+  to: collectionPath(collection.slug),
+}))
+
+function HomepageHero() {
+  return <section className="home-hero" aria-labelledby="home-hero-title">
+    <picture>
+      <source media="(max-width: 780px)" srcSet={import.meta.env.BASE_URL + image('hero-portrait').src} />
+      <ArtworkImage {...image('hero')} width={1800} height={680} fetchPriority="high" />
+    </picture>
+    <div className="home-hero-copy">
+      <p className="eyebrow">THE ART OF EXPRESSION</p>
+      <h1 id="home-hero-title">The <em>extraordinary</em><br /> awaits.</h1>
+      <p className="home-hero-description">Original art, papier-mâché, fine art prints and milk-painted furniture — made by hand in San Diego.</p>
+      <div className="home-hero-actions">
+        <ButtonLink className="home-hero-primary" to={paths.shop}>EXPLORE THE ART</ButtonLink>
+        <ButtonLink className="button-outline home-hero-secondary" to={paths.collections}>VIEW COLLECTIONS</ButtonLink>
+      </div>
+    </div>
+  </section>
+}
 
 export function Homepage() {
-  const artworks = useLoaderData<readonly Artwork[]>()
   return <>
-    <HeroBanner slides={slides} />
-    <Container className="home-content">
-      <section><SectionHeading>Shop by <em>Category</em></SectionHeading>
-        <div className="category-grid">{categories.map((category) =>
-          <CategoryCard key={category.title} title={category.title} media={image(category.image)} to={paths.shop + '?category=' + encodeURIComponent(category.title)} />
-        )}</div>
-      </section>
-      <section><SectionHeading>New Arrivals</SectionHeading><ArtworkGrid artworks={artworks.slice(0, 4)} /></section>
-      <EditorialSection banner eyebrow="Featured collection" title="Coastal Essence" description="A serene collection inspired by the textures, tones and natural rhythm of the coast." media={image('shore')} to={collectionPath('coastal-essence')} label="Explore the collection" />
-      <EditorialSection title={<>The <em>Studio</em></>} description="Handmade art, created in San Diego. ARTIsantos Studio transforms materials and inspiration into exclusive pieces that tell a unique story." media={image('studio')} to={paths.about} label="Discover our story" />
-    </Container>
-    <NewsletterSection />
+    <HomepageHero />
+    <HomepageCollections />
+    <EditorialCarousel slides={featuredSlides} />
+    <CraftsmanshipSection />
+    <HomepageClosing />
   </>
 }

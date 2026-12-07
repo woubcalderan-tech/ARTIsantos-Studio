@@ -7,15 +7,14 @@ import { LoadingState } from '../../components/ui/primitives'
 import type { StudioServices } from '../../domain/contracts/services'
 import { Homepage } from '../../features/homepage/Homepage'
 import { ArtworkPage, CatalogPage, CollectionPage, CollectionsPage } from '../../features/catalog/CatalogPages'
-import { CustomerAccess, PlaceholderPage, StoreError, StoreNotFound } from '../../features/support/SupportPages'
+import { CustomerAccess, InquiryPage, PlaceholderPage, StoreError, StoreNotFound, StudioPage } from '../../features/support/SupportPages'
 import { AdminDashboard, DepartmentPage } from '../../features/admin/AdminPages'
 import { departments } from '../../features/admin/departments'
 
 const placeholders = [
   [paths.search, 'Search', 'Artwork search is planned for the catalog milestone.'],
-  [paths.about, 'The Studio', 'The studio story and creative process will be shared here.'],
+  [paths.journal, 'Journal', 'Studio stories will be shared here.'],
   [paths.contact, 'Contact', 'Studio contact information will be shared here once it is approved.'],
-  [paths.inquiries, 'Artwork inquiries', 'A private inquiry form for selected artwork is planned.'],
   [paths.faq, 'Frequently asked questions', 'Customer care information will be available here.'],
   [paths.cart, 'Shopping bag', 'The shopping bag is reserved for the commerce milestone.'],
   [paths.checkout, 'Checkout', 'Checkout is unavailable in this preview.'],
@@ -46,7 +45,7 @@ export function createStudioRouter(services: StudioServices) {
       path: paths.home, element: <StorefrontLayout />, HydrateFallback: LoadingState,
       children: [
         { errorElement: <StoreError />, children: [
-          { index: true, element: <Homepage />, loader: () => services.catalog.list() },
+          { index: true, element: <Homepage /> },
           { path: paths.shop, element: <CatalogPage />, loader: () => services.catalog.list() },
           { path: paths.archive, element: <CatalogPage archive />, loader: () => services.catalog.archive() },
           { path: paths.collections, element: <CollectionsPage />, loader: () => services.collections.list() },
@@ -57,6 +56,8 @@ export function createStudioRouter(services: StudioServices) {
             const artworks = await services.catalog.list()
             return { collection, artworks: collection.artworkIds.flatMap((id) => artworks.filter((artwork) => artwork.id === id)) }
           } },
+          { path: paths.inquiries, element: <InquiryPage /> },
+          { path: paths.about, element: <StudioPage /> },
           ...placeholders.map(([path, title, description]) => ({ path, element: <PlaceholderPage title={title} description={description} /> })),
           ...customers.map(([path, title]) => ({
             path, loader: () => services.account.currentCustomer(), element: <CustomerAccess title={title} />,

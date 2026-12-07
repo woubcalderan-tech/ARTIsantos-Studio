@@ -80,3 +80,11 @@ dialog p { margin: 14px 0; }
   font-size: .8rem;
   text-align: center;
 }
+.storefront {
+  --gallery-white: #fff;
+  --gallery-ivory: #f5f2eb;
+  --gallery-beige: #e5ded2;
+  --gallery-gold: #aa9675;
+  --gallery-charcoal: #2d2c27;
+  --gallery-hero-gold: #cbb38b;
+}

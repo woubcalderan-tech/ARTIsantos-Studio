@@ -1,13 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ArtworkMedia } from '../../domain/types/studio'
 import { Button, ButtonLink, Container, IconButton, Input } from '../ui/primitives'
 import { ArtworkImage } from './ArtworkImage'
-
-export function SectionHeading({ children }: { children: ReactNode }) {
-  return <h2 className="section-heading">{children}</h2>
-}
 
 export interface HeroSlide {
   eyebrow: string
@@ -51,11 +47,29 @@ export function EditorialSection({ eyebrow, title, description, media, to, label
 }
 
 export function NewsletterSection() {
-  return <section className="newsletter"><Container className="newsletter-inner">
-    <div><h2>Join Our <em>Collection</em></h2><p>Be the first to see new artwork, special releases and studio news.</p></div>
-    <div className="newsletter-fields">
-      <div className="newsletter-controls"><Input type="email" aria-label="Newsletter email address" placeholder="Enter your email address" disabled /><Button disabled>Subscribe</Button></div>
-      <p>Newsletter subscriptions are unavailable in this preview.</p>
-    </div>
-  </Container></section>
+  const previewId = useId()
+  const [attempted, setAttempted] = useState(false)
+
+  return <section className="newsletter" aria-labelledby={previewId + '-title'}>
+    <Container className="newsletter-inner">
+      <div>
+        <h2 id={previewId + '-title'}>Stay in the <em>Art Loop</em></h2>
+        <p>New arrivals, collection previews and studio notes — straight to your inbox.</p>
+      </div>
+      <form className="newsletter-fields" aria-describedby={previewId} onSubmit={(event) => {
+        event.preventDefault()
+        event.currentTarget.reset()
+        setAttempted(true)
+      }}>
+        <div className="newsletter-controls">
+          <Input type="email" required autoComplete="email" aria-label="Newsletter email address" aria-describedby={previewId}
+            placeholder="Enter your email address" onInput={() => setAttempted(false)} />
+          <Button type="submit">Subscribe</Button>
+        </div>
+        <p id={previewId} role="status">
+          Newsletter subscriptions are unavailable in this preview.{attempted && ' The email field was cleared.'}
+        </p>
+      </form>
+    </Container>
+  </section>
 }

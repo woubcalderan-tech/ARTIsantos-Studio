@@ -1,4 +1,5 @@
 import type { Artwork, ArtworkKind, Collection, Pricing } from '../../domain/types/studio'
+import { featuredCollections } from './featured-collections.ts'
 import { usd } from '../../lib/format.ts'
 import { localArtworkMedia as placeholder } from '../../lib/artwork-media.ts'
 
@@ -30,4 +31,5 @@ export const collections: readonly Collection[] = [
   { id: 'col-02', slug: 'material-studies', title: 'Material Studies',
     description: 'A study in layered surfaces, quiet forms and the warmth of natural materials.',
     media: placeholder('luminous'), artworkIds: ['001', '002', '005'] },
+  ...featuredCollections,
 ]

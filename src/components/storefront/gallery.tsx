@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { artworkPath, collectionPath } from '../../app/router/paths'
 import type { Artwork, ArtworkMedia, Collection } from '../../domain/types/studio'
+import { ButtonLink } from '../ui/primitives'
 import { formatMoney } from '../../lib/format'
 import { ArtworkImage } from './ArtworkImage'
 
@@ -21,8 +22,18 @@ export function ArtworkGrid({ artworks }: { artworks: readonly Artwork[] }) {
   return <div className="artwork-grid">{artworks.map((artwork) => <ArtworkCard key={artwork.id} artwork={artwork} />)}</div>
 }
 
-export function CategoryCard({ title, media, to }: { title: string; media: ArtworkMedia; to: string }) {
-  return <Link to={to} className="category-card"><ArtworkImage {...media} loading="lazy" /><span>{title}</span></Link>
+export function CategoryCard({ number, title, description, media, label, to }: {
+  number: string; title: string; description: string; media: ArtworkMedia; label: string; to: string
+}) {
+  return <article className="category-card">
+    <ArtworkImage {...media} loading="lazy" decoding="async" />
+    <div className="category-card-copy">
+      <span className="category-card-number" aria-hidden="true">{number}</span>
+      <h3>{title}</h3>
+      <p>{description}</p>
+      <ButtonLink className="category-cta" to={to}>{label}</ButtonLink>
+    </div>
+  </article>
 }
 
 export function CollectionCard({ collection }: { collection: Collection }) {

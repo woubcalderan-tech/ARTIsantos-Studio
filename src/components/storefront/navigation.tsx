@@ -2,10 +2,11 @@ import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { paths } from '../../app/router/paths'
 import { Container } from '../ui/primitives'
+import { BrandLogo } from './BrandLogo'
 
 const primary = [
   ['Home', paths.home], ['Shop', paths.shop], ['Collections', paths.collections],
-  ['The Studio', paths.about], ['Contact', paths.contact],
+  ['The Studio', paths.about], ['Journal', paths.journal], ['Contact', paths.contact],
 ] as const
 
 const utilities = [
@@ -16,33 +17,43 @@ const utilities = [
 ]
 
 const footer = [
-  { title: 'Shop', links: [['All artwork', paths.shop], ['Collections', paths.collections], ['Sold artwork archive', paths.archive]] },
-  { title: 'About', links: [['The Studio', paths.about], ['Contact', paths.contact], ['Inquiries', paths.inquiries]] },
-  { title: 'Customer Care', links: [['FAQ', paths.faq], ['Shipping & returns', paths.shipping], ['Customer account', paths.account]] },
-  { title: 'Legal', links: [['Privacy', paths.privacy], ['Terms', paths.terms]] },
+  { title: 'Shop', links: ['Fine art prints', 'Papier-mâché art', 'Original art', 'Restored furniture', 'Milk paint products']
+    .map((label) => [label, paths.shop + '?category=' + encodeURIComponent(label)] as const) },
+  { title: 'About', links: [['The Studio', paths.about], ['Our process', paths.about], ['Journal', paths.journal], ['Archive', paths.archive], ['Contact', paths.contact]] },
+  { title: 'Customer Care', links: [['Shipping', paths.shipping], ['Returns', paths.shipping], ['Artwork care', paths.faq], ['FAQ', paths.faq]] },
 ] as const
 
 export function StorefrontHeader() {
   return <header className="store-header">
-    <Container className="store-header-inner">
-      <Link className="wordmark" to={paths.home}>ARTIsantos Studio</Link>
-      <nav className="store-nav" aria-label="Main navigation">
-        {primary.map(([label, to]) => <NavLink key={to} to={to} end={to === paths.home}>{label}</NavLink>)}
-      </nav>
+    <p className="store-announcement">HANDMADE ARTWORK FROM OUR SAN DIEGO STUDIO</p>
+    <div className="store-header-inner">
+      <BrandLogo />
       <nav className="store-utilities" aria-label="Shopping utilities">
-        {utilities.map(({ label, to, icon: Icon }) => <NavLink key={to} to={to} className="icon-button" aria-label={label} title={label}><Icon size={19} aria-hidden="true" /></NavLink>)}
+        {utilities.map(({ label, to, icon: Icon }) => <NavLink key={to} to={to} end className="icon-button" aria-label={label} title={label}><Icon size={19} strokeWidth={1.5} aria-hidden="true" /></NavLink>)}
       </nav>
-    </Container>
+    </div>
+    <nav className="store-nav" aria-label="Main navigation">
+      {primary.map(([label, to]) => <NavLink key={to} to={to} end={to === paths.home}>{label}</NavLink>)}
+    </nav>
   </header>
 }
 
 export function StorefrontFooter() {
   return <footer className="store-footer">
-    <Container className="footer-grid">
-      <div><Link className="wordmark" to={paths.home}>ARTIsantos Studio</Link><p>San Diego, California</p></div>
-      {footer.map(({ title, links }) => <nav key={title} aria-label={title}>
-        <h2>{title}</h2>{links.map(([label, to]) => <Link key={to} to={to}>{label}</Link>)}
-      </nav>)}
+    <Container>
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <BrandLogo />
+          <p>Original art, papier-mâché, fine art prints, restored furniture and milk paint. San Diego, California.</p>
+        </div>
+        {footer.map(({ title, links }) => <nav key={title} aria-label={title}>
+          <h2>{title}</h2>{links.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
+        </nav>)}
+      </div>
+      <div className="footer-bottom">
+        <p>© 2026 ARTIsantos Studio · Made slowly, meant to last.</p>
+        <p className="footer-location">SAN DIEGO • CALIFORNIA</p>
+      </div>
     </Container>
   </footer>
 }
