@@ -44,3 +44,21 @@ The approved order is announcement, header and navigation, hero, six-card Collec
 ### Pre-push verification
 
 Lint, strict TypeScript, all 7 unit tests, all 14 Chromium regression tests, both local Pages compatibility tests, and both production builds passed. The homepage order regression verified direct adjacency between the hero and Collections and confirmed removal of New Arrivals. A local smoke check verified all 12 distinct footer destinations and matched all six served brand images to the repository assets by SHA-256. The staged audit found no credentials, environment files, private design references, screenshots, or absolute machine paths. The existing Pages workflow remains responsible for publishing and verifying the public preview.
+
+## Website Studio workstream
+
+This workstream uses the A3.1 and A3.2 labels from the Website Studio brief. The earlier homepage visual milestones above remain part of the approved storefront record.
+
+- **Website Studio A3.1** integrates the local editor shell and future template destinations into Admin Central.
+- **Website Studio A3.2** registers the approved homepage, separates draft preview from public published content, and demonstrates three Hero text controls.
+- **Website Studio A3.3 backlog** requires explicit approval before work starts. Extend the section-specific inspector, including independent workshop image selection, ordering and positioning. Show the recommended aspect ratio prominently above each image selection or upload area and show recommended pixel dimensions alongside it. Apply the same pattern to homepage, collection, category, product and future media slots. Support distinct responsive recommendations and use approved component measurements. Media uploads, crop tools, optimization, publication, and backend integration require their respective implementation scope and approvals.
+
+Website Studio A3.3 extends the approved workspace with contextual editing, local media selection and validation, protected ordering and reversible in-memory drafts. See [the section inventory](WEBSITE-STUDIO-A3.3.md) and [the media specification](WEBSITE-STUDIO-MEDIA.md). A3.4 remains awaiting explicit owner approval and covers permanent media integration.
+
+Website Studio A3.4 adds the local persistent Media Library and integrates it with the approved homepage editor. The [technical report](WEBSITE-STUDIO-A3.4.md) documents storage, image processing, usage protection and the production boundary. A3.5 requires explicit approval before work starts.
+
+## A4.0 independent application checkpoint
+
+The Storefront and Admin Central build separately from shared source. The approved storefront, local Website Studio, Homepage Editor, and Media Library are retained. The [deployment architecture](deployment-architecture.md) records the packages and verification. Both publishing workflows require separate manual dispatch.
+
+The next milestone is **S1.0 — Supabase Infrastructure Foundation**. See [production readiness](production-readiness.md) for the remaining backend and hosting requirements.

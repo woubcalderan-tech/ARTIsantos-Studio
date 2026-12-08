@@ -1,6 +1,6 @@
 import { Link, useLoaderData } from 'react-router-dom'
 import { ArrowRight, Boxes, CircleDollarSign, PackageCheck, ShoppingBag, History } from 'lucide-react'
-import { demoAdminPath, paths } from '../../app/router/paths'
+import { adminPath, demoAdminPath, adminPaths } from '../../app/router/admin-paths'
 import { ActivityList, ActionToolbar, AdminPageHeader, DashboardPanel, DataTable, FilterToolbar, MetricCard, PreviewBadge } from '../../components/admin/workspace'
 import { Badge, Breadcrumb, EmptyState, Select } from '../../components/ui/primitives'
 import type { DashboardSnapshot, OrderStatus } from '../../domain/types/studio'
@@ -63,7 +63,7 @@ export function AdminDashboard({ readOnly = false }: { readOnly?: boolean }) {
           <li key={label}><div><span>{label}</span><strong>{count}</strong></div><meter aria-label={label} min={0} max={capacity} value={count}>{count} of {capacity}</meter></li>,
         )}</ul>
       </DashboardPanel>
-      <div className="recent-orders"><DashboardPanel title="Recent orders" actions={<Link className="panel-link" to={readOnly ? demoAdminPath(paths.orders) : paths.orders}>View orders <ArrowRight size={14} /></Link>}>
+      <div className="recent-orders"><DashboardPanel title="Recent orders" actions={<Link className="panel-link" to={readOnly ? demoAdminPath(adminPaths.orders) : adminPath(adminPaths.orders)}>View orders <ArrowRight size={14} /></Link>}>
         <DataTable label="Sample recent orders" columns={['Order', 'Customer', 'Date', 'Total', 'Status']}
           rows={orders.map(({ id, customerName, date, total, status }) => ({ id, cells: [id, customerName, formatDate(date), formatMoney(total), <Badge tone={statusTone[status]}>{status}</Badge>] }))} />
       </DashboardPanel></div>
@@ -77,7 +77,7 @@ export function AdminDashboard({ readOnly = false }: { readOnly?: boolean }) {
 
 export function DepartmentPage({ title, description, readOnly = false }: { title: string; description: string; readOnly?: boolean }) {
   return <>
-    <Breadcrumb previous={{ to: readOnly ? paths.adminDemo : paths.admin, label: 'Dashboard' }} current={title} />
+    <Breadcrumb previous={{ to: readOnly ? adminPaths.adminDemo : adminPath(adminPaths.admin), label: 'Dashboard' }} current={title} />
     <AdminPageHeader title={title} description={description} actions={<ActionToolbar><PreviewBadge readOnly={readOnly} /></ActionToolbar>} />
     <DashboardPanel title={title + ' workspace'}>
       <FilterToolbar><Select disabled aria-label="Department filters unavailable"><option>Filters unavailable in this preview</option></Select></FilterToolbar>

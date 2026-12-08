@@ -15,7 +15,4 @@ export const services: StudioServices = {
     async findBySlug(slug) { return collections.find((collection) => collection.slug === slug) },
   },
   account: { async currentCustomer() { return null } },
-  ...(import.meta.env.DEV ? {
-    admin: { async dashboard() { return (await import('../fixtures/admin')).dashboard } },
-  } : {}),
 }

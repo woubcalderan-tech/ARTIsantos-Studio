@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ArtworkMedia } from '../../domain/types/studio'
 import { Button, ButtonLink, Container, IconButton, Input } from '../ui/primitives'
+import { homepageContent } from '../../data/fixtures/homepage'
 import { ArtworkImage } from './ArtworkImage'
 
 export interface HeroSlide {
@@ -46,15 +47,15 @@ export function EditorialSection({ eyebrow, title, description, media, to, label
   </section>
 }
 
-export function NewsletterSection() {
+export function NewsletterSection({ content = homepageContent.newsletter }: { content?: typeof homepageContent.newsletter } = {}) {
   const previewId = useId()
   const [attempted, setAttempted] = useState(false)
 
   return <section className="newsletter" aria-labelledby={previewId + '-title'}>
     <Container className="newsletter-inner">
       <div>
-        <h2 id={previewId + '-title'}>Stay in the <em>Art Loop</em></h2>
-        <p>New arrivals, collection previews and studio notes — straight to your inbox.</p>
+        <h2 id={previewId + '-title'}>{content.heading} <em>{content.emphasis}</em></h2>
+        <p>{content.description}</p>
       </div>
       <form className="newsletter-fields" aria-describedby={previewId} onSubmit={(event) => {
         event.preventDefault()
@@ -63,8 +64,8 @@ export function NewsletterSection() {
       }}>
         <div className="newsletter-controls">
           <Input type="email" required autoComplete="email" aria-label="Newsletter email address" aria-describedby={previewId}
-            placeholder="Enter your email address" onInput={() => setAttempted(false)} />
-          <Button type="submit">Subscribe</Button>
+            placeholder={content.placeholder} onInput={() => setAttempted(false)} />
+          <Button type="submit">{content.label}</Button>
         </div>
         <p id={previewId} role="status">
           Newsletter subscriptions are unavailable in this preview.{attempted && ' The email field was cleared.'}

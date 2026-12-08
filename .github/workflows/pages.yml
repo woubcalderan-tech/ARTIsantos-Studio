@@ -1,8 +1,6 @@
 name: GitHub Pages preview
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -39,7 +37,7 @@ jobs:
       - run: npm run test:pages
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: dist/pages
 
   deploy:
     needs: build

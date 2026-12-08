@@ -37,6 +37,8 @@
 
 - A3.5 preserves owner-supplied benefit copy for design review pending confirmation of packing, US shipping, card checkout, tracking and artwork care. Newsletter validation stays in the browser. A valid preview submission clears the field and reports unavailability without sending or persisting the address.
 
+- For the A4.0 GitHub source checkpoint, both Pages preview and Hostinger release publishing require manual dispatch from `main`. The public preview can stay on its currently deployed revision while the source moves forward.
+
 ## Open business decisions
 
 - Confirm the final names, scope and navigation of Catalog, Orders, Customers, Finance and Settings before A8. Confirm staff roles before real access is enabled.
@@ -48,3 +50,21 @@
 - A3 owns desktop homepage refinement. A4–A6 own dedicated catalog, artwork and editorial experiences.
 - A7 owns Supabase schema, Auth, RLS and storage. A8–A10 own admin, commerce and account workflows.
 - Production readiness, legal copy, deployment and A12 mobile web app features remain future milestones.
+
+### Website Studio A3.1–A3.2
+
+The owner supplied the Website Studio editor mockup as the administrative design reference. The approved December 7 storefront implementation remains the visual reference for public and iframe rendering.
+
+- Provisional implementation uses a local in-memory draft scoped to the editor visit and a fixture-backed published revision. The proof of concept is limited to the Hero headline, description and primary button label.
+- Preview widths are 1440, 768 and 390 CSS pixels. Desktop preview height adapts to available workspace with a 900 px minimum. Tablet and mobile use 1024 and 844 px heights.
+- Slot-specific media recommendations derive from the approved CSS containers. Specifications model responsive variations and crop guidance. Final resolutions, validation rules and any asset changes await review in A3.3.
+
+### Website Studio A3.3
+
+The approved A3.1–A3.2 editor and homepage are the implementation baselines. A3.3 adds reversible section-specific customization within the existing components. Announcement content and visibility, main navigation, and footer copy use a shared storefront global contract. Catalog collection IDs resolve against existing fixtures. Homepage cover overrides are separate from original media.
+
+The configurable gallery order is limited to The Collections, Featured Collection and The Hands Behind the Work. Existing structural positions remain fixed. File selection uses the current repository inventory. The media ratios, recommended resolutions and validation thresholds are documented as local implementation choices in the Website Studio media specification. Durable drafts, storage and publishing await the later milestones.
+
+### Website Studio A3.4
+
+The local Media Library uses the development Admin Central boundary and the approved four-area workspace mockup. The indexed filesystem adapter, Sharp processing, responsive width targets, and expiring draft-reference leases are implementation choices for the current loopback runtime. They do not approve a production storage provider or change the approved storefront design. The original repository paths remain canonical for legacy published references.

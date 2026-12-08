@@ -1,10 +1,11 @@
-import { useEffect, useRef, type RefObject } from 'react'
-import { Link, Outlet, useLoaderData, useLocation, useRevalidator } from 'react-router-dom'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { Link, Navigate, Outlet, useLoaderData, useLocation, useMatch, useRevalidator } from 'react-router-dom'
 import { Layers3 } from 'lucide-react'
 import { AdminSidebar, AdminTopbar } from '../../components/admin/navigation'
 import { Button, ButtonLink, ErrorState, PageTitle } from '../../components/ui/primitives'
 import { demoSession } from '../providers/demo-session'
-import { paths } from '../router/paths'
+import { adminPath, adminPaths } from '../router/admin-paths'
+import { storefrontOrigin } from '../application-urls'
 
 function useWorkspaceFocus(active: boolean) {
   const { pathname } = useLocation()
@@ -22,21 +23,28 @@ function useWorkspaceFocus(active: boolean) {
 
 function AdminWorkspace({ main, endSession }: { main: RefObject<HTMLElement | null>; endSession?: () => void }) {
   const readOnly = !endSession
-  return <div className="admin-layout">
+  const editorMatch = useMatch(adminPath(adminPaths.studioHomepage))
+  const mediaMatch = useMatch(adminPath(adminPaths.studioMedia))
+  const editor = import.meta.env.DEV && !readOnly && Boolean(editorMatch || mediaMatch)
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1150)
+  return <div className={'admin-layout' + (editor ? ' studio-workspace' : '')} data-sidebar={editor ? sidebarOpen : undefined}>
     <a className="skip-link" href="#admin-main">Skip to workspace</a>
-    <AdminSidebar endSession={endSession} />
+    <AdminSidebar endSession={endSession} hidden={editor && !sidebarOpen} />
     <div className="admin-content">
       {readOnly && <aside className="preview-banner"><strong>Development preview</strong><span>Read-only Admin Central demo with fictional data</span></aside>}
-      <AdminTopbar readOnly={readOnly} />
-      <main id="admin-main" tabIndex={-1} ref={main} className="admin-workspace"><Outlet /></main>
+      {!editor && <AdminTopbar readOnly={readOnly} />}
+      <main id="admin-main" tabIndex={-1} ref={main} className={editor ? 'studio-main' : 'admin-workspace'}>
+        <Outlet context={editor ? { sidebarOpen, toggleSidebar: () => setSidebarOpen((open) => !open) } : undefined} />
+      </main>
     </div>
   </div>
 }
 
-export function AdminLayout() {
+export function AdminLayout({ login = false }: { login?: boolean }) {
   const { active, available } = useLoaderData<{ active: boolean; available: boolean }>()
   const { revalidate } = useRevalidator()
   const main = useWorkspaceFocus(active)
+  if (login && active) return <Navigate to={adminPath(adminPaths.admin)} replace />
   if (!active) {
     return <main className="admin-access" tabIndex={-1} ref={main}>
       <PageTitle title="Admin Central" />
@@ -45,7 +53,10 @@ export function AdminLayout() {
           <p>Open a development-only mock admin session to review this workspace with fictional sample data.</p>
           <Button onClick={() => { demoSession.start(); void revalidate() }}>Start development demo</Button>
         </> : <p>Administrative access is unavailable.</p>}
-        <Link to={paths.home}>Return to storefront</Link>
+        {import.meta.env.MODE === 'admin' && !login && !available && <Link to={adminPaths.login}>Administrator sign-in</Link>}
+        {import.meta.env.MODE === 'admin'
+          ? <a href={storefrontOrigin()}>Return to storefront</a>
+          : <Link to={"/"}>Return to storefront</Link>}
       </section>
     </main>
   }
@@ -58,9 +69,9 @@ export function AdminDemoLayout() {
 }
 
 export function AdminError() {
-  return <ErrorState title="Admin page unavailable"><ButtonLink to={paths.admin}>Return to Admin Central</ButtonLink></ErrorState>
+  return <ErrorState title="Admin page unavailable"><ButtonLink to={adminPath(adminPaths.admin)}>Return to Admin Central</ButtonLink></ErrorState>
 }
 
 export function AdminNotFound({ readOnly = false }: { readOnly?: boolean }) {
-  return <ErrorState title="Page not found"><ButtonLink to={readOnly ? paths.adminDemo : paths.admin}>Return to Admin Central</ButtonLink></ErrorState>
+  return <ErrorState title="Page not found"><ButtonLink to={readOnly ? adminPaths.adminDemo : adminPath(adminPaths.admin)}>Return to Admin Central</ButtonLink></ErrorState>
 }

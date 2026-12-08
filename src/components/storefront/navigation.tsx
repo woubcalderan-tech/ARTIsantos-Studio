@@ -2,12 +2,9 @@ import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { paths } from '../../app/router/paths'
 import { Container } from '../ui/primitives'
+import { storefrontGlobals } from '../../data/fixtures/storefront-globals'
+import type { StorefrontGlobalContent } from '../../domain/contracts/template-content'
 import { BrandLogo } from './BrandLogo'
-
-const primary = [
-  ['Home', paths.home], ['Shop', paths.shop], ['Collections', paths.collections],
-  ['The Studio', paths.about], ['Journal', paths.journal], ['Contact', paths.contact],
-] as const
 
 const utilities = [
   { label: 'Search', to: paths.search, icon: Search },
@@ -16,16 +13,13 @@ const utilities = [
   { label: 'Shopping bag', to: paths.cart, icon: ShoppingBag },
 ]
 
-const footer = [
-  { title: 'Shop', links: ['Fine art prints', 'Papier-mâché art', 'Original art', 'Restored furniture', 'Milk paint products']
-    .map((label) => [label, paths.shop + '?category=' + encodeURIComponent(label)] as const) },
-  { title: 'About', links: [['The Studio', paths.about], ['Our process', paths.about], ['Journal', paths.journal], ['Archive', paths.archive], ['Contact', paths.contact]] },
-  { title: 'Customer Care', links: [['Shipping', paths.shipping], ['Returns', paths.shipping], ['Artwork care', paths.faq], ['FAQ', paths.faq]] },
-] as const
+export function StorefrontAnnouncement({ text = storefrontGlobals.announcement }: { text?: string } = {}) {
+  return <p className="store-announcement">{text}</p>
+}
 
-export function StorefrontHeader() {
+export function StorefrontHeader({ content = storefrontGlobals }: { content?: StorefrontGlobalContent } = {}) {
   return <header className="store-header">
-    <p className="store-announcement">HANDMADE ARTWORK FROM OUR SAN DIEGO STUDIO</p>
+    {content.announcementVisible && <StorefrontAnnouncement text={content.announcement} />}
     <div className="store-header-inner">
       <BrandLogo />
       <nav className="store-utilities" aria-label="Shopping utilities">
@@ -33,26 +27,26 @@ export function StorefrontHeader() {
       </nav>
     </div>
     <nav className="store-nav" aria-label="Main navigation">
-      {primary.map(([label, to]) => <NavLink key={to} to={to} end={to === paths.home}>{label}</NavLink>)}
+      {content.navigation.map(({ id, label, to }) => <NavLink key={id} to={to} end={to === paths.home}>{label}</NavLink>)}
     </nav>
   </header>
 }
 
-export function StorefrontFooter() {
+export function StorefrontFooter({ content = storefrontGlobals.footer }: { content?: StorefrontGlobalContent['footer'] } = {}) {
   return <footer className="store-footer">
     <Container>
       <div className="footer-grid">
         <div className="footer-brand">
           <BrandLogo />
-          <p>Original art, papier-mâché, fine art prints, restored furniture and milk paint. San Diego, California.</p>
+          <p>{content.description}</p>
         </div>
-        {footer.map(({ title, links }) => <nav key={title} aria-label={title}>
-          <h2>{title}</h2>{links.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
+        {content.groups.map(({ id, title, links }) => <nav key={id} aria-label={title}>
+          <h2>{title}</h2>{links.map(({ id, label, to }) => <Link key={id} to={to}>{label}</Link>)}
         </nav>)}
       </div>
       <div className="footer-bottom">
-        <p>© 2026 ARTIsantos Studio · Made slowly, meant to last.</p>
-        <p className="footer-location">SAN DIEGO • CALIFORNIA</p>
+        <p>{content.copyright}</p>
+        <p className="footer-location">{content.location}</p>
       </div>
     </Container>
   </footer>

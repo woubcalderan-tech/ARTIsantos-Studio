@@ -3,6 +3,9 @@ dist/
 coverage/
 playwright-report/
 test-results/
+test-results-pages/
+test-results-independent/
+test-results-production/
 docs/reference/
 verification/a2.0/
 verification/a3.1/
@@ -13,3 +16,6 @@ verification/a3.5/
 .env
 .env.*
 !.env.example
+verification/website-studio/
+verification/a4.0/
+.studio-media/

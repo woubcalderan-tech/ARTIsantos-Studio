@@ -1,15 +1,11 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom'
-import { AdminDemoLayout, AdminLayout, AdminError, AdminNotFound } from '../layouts/AdminLayout'
+import type { RouteObject } from 'react-router-dom'
 import { StorefrontLayout } from '../layouts/StorefrontLayout'
-import { demoSession } from '../providers/demo-session'
-import { demoAdminPath, paths } from './paths'
+import { paths } from './paths'
 import { LoadingState } from '../../components/ui/primitives'
-import type { StudioServices } from '../../domain/contracts/services'
-import { Homepage } from '../../features/homepage/Homepage'
+import { services } from '../../data/adapters/fixtures'
+import { HomepageRoute } from '../../features/homepage/Homepage'
 import { ArtworkPage, CatalogPage, CollectionPage, CollectionsPage } from '../../features/catalog/CatalogPages'
 import { CustomerAccess, InquiryPage, PlaceholderPage, StoreError, StoreNotFound, StudioPage } from '../../features/support/SupportPages'
-import { AdminDashboard, DepartmentPage } from '../../features/admin/AdminPages'
-import { departments } from '../../features/admin/departments'
 
 const placeholders = [
   [paths.search, 'Search', 'Artwork search is planned for the catalog milestone.'],
@@ -28,24 +24,13 @@ const placeholders = [
 
 const customers = [[paths.account, 'My account'], [paths.customerOrders, 'My orders'], [paths.favorites, 'Favorites']] as const
 
-const previewRoutes: RouteObject[] = import.meta.env.MODE === 'pages' ? [{
-  path: paths.adminDemo, element: <AdminDemoLayout />, HydrateFallback: LoadingState,
-  children: [
-    { index: true, element: <AdminDashboard readOnly />, loader: async () => (await import('../../data/fixtures/admin')).dashboard },
-    ...departments.map(({ path, label, description }) => ({
-      path: demoAdminPath(path), element: <DepartmentPage title={label} description={description} readOnly />,
-    })),
-    { path: paths.fallback, element: <AdminNotFound readOnly /> },
-  ],
-}] : []
-
-export function createStudioRouter(services: StudioServices) {
-  return createBrowserRouter([
+export function storefrontRoutes(demoHref?: string): RouteObject[] {
+  return [
     {
-      path: paths.home, element: <StorefrontLayout />, HydrateFallback: LoadingState,
+      path: paths.home, element: <StorefrontLayout demoHref={demoHref} />, HydrateFallback: LoadingState,
       children: [
         { errorElement: <StoreError />, children: [
-          { index: true, element: <Homepage /> },
+          { index: true, element: <HomepageRoute /> },
           { path: paths.shop, element: <CatalogPage />, loader: () => services.catalog.list() },
           { path: paths.archive, element: <CatalogPage archive />, loader: () => services.catalog.archive() },
           { path: paths.collections, element: <CollectionsPage />, loader: () => services.collections.list() },
@@ -66,17 +51,5 @@ export function createStudioRouter(services: StudioServices) {
         ] },
       ],
     },
-    {
-      path: paths.admin, element: <AdminLayout />, errorElement: <AdminError />, HydrateFallback: LoadingState,
-      loader: () => ({ active: demoSession.active(), available: demoSession.available() }),
-      children: [
-        { errorElement: <AdminError />, children: [
-          { index: true, element: <AdminDashboard />, loader: async () => demoSession.active() && services.admin ? services.admin.dashboard() : null },
-          ...departments.map(({ path, label, description }) => ({ path, element: <DepartmentPage title={label} description={description} /> })),
-          { path: paths.fallback, element: <AdminNotFound /> },
-        ] },
-      ],
-    },
-    ...previewRoutes,
-  ], { basename: import.meta.env.BASE_URL })
+  ]
 }

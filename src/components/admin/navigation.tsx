@@ -1,23 +1,35 @@
 import { useState } from 'react'
 import { Bell, ChevronDown, CircleHelp, LayoutGrid, Layers3, Plus, Search, UserRound, ArrowUpRight } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
-import { demoAdminPath, paths } from '../../app/router/paths'
+import { Link, NavLink, useMatch } from 'react-router-dom'
+import { adminPath, demoAdminPath, adminPaths } from '../../app/router/admin-paths'
 import { departments } from '../../features/admin/departments'
+import { studioPages, WebsiteStudioIcon } from '../../features/website-studio/navigation'
 import { Dialog, IconButton, Input } from '../ui/primitives'
 
 const shortcuts = [
-  ['Add artwork', paths.catalog, Plus], ['Create collection', paths.catalog, Layers3],
-  ['View orders', paths.orders, ArrowUpRight], ['View reports', paths.finance, ArrowUpRight],
+  ['Add artwork', adminPaths.catalog, Plus], ['Create collection', adminPaths.catalog, Layers3],
+  ['View orders', adminPaths.orders, ArrowUpRight], ['View reports', adminPaths.finance, ArrowUpRight],
 ] as const
 
-export function AdminSidebar({ endSession }: { endSession?: () => void }) {
+export function AdminSidebar({ endSession, hidden }: { endSession?: () => void; hidden?: boolean }) {
+  const studioMatch = useMatch(adminPath(adminPaths.websiteStudio) + '/*')
+  const [expanded, setExpanded] = useState<boolean | null>(null)
+  const studioOpen = expanded ?? Boolean(studioMatch)
   const readOnly = !endSession
-  const pathFor = readOnly ? demoAdminPath : (path: string) => path
-  return <aside className="admin-sidebar">
-    <NavLink className="admin-brand" to={pathFor(paths.admin)}><Layers3 size={27} aria-hidden="true" /><span>Admin Central</span></NavLink>
+  const pathFor = readOnly ? demoAdminPath : adminPath
+  return <aside className="admin-sidebar" hidden={hidden}>
+    <NavLink className="admin-brand" to={pathFor(adminPaths.admin)}><Layers3 size={27} aria-hidden="true" /><span>Admin Central</span></NavLink>
     <nav className="admin-nav" aria-label="Admin navigation">
-      <NavLink to={pathFor(paths.admin)} end><LayoutGrid size={18} aria-hidden="true" />Dashboard</NavLink>
+      <NavLink to={pathFor(adminPaths.admin)} end><LayoutGrid size={18} aria-hidden="true" />Dashboard</NavLink>
       {departments.map(({ path, label, icon: Icon }) => <NavLink key={path} to={pathFor(path)}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
+      {import.meta.env.DEV && !readOnly && <div className="admin-studio-nav">
+        <button type="button" aria-expanded={studioOpen} aria-controls="admin-studio-pages" onClick={() => setExpanded(!studioOpen)}>
+          <WebsiteStudioIcon size={18} aria-hidden="true" /> Website Studio <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        <div id="admin-studio-pages" hidden={!studioOpen}>
+          {studioPages.map(({ path, label, icon: Icon }) => <NavLink key={path} to={adminPath(path)} end><Icon size={15} aria-hidden="true" />{label}</NavLink>)}
+        </div>
+      </div>}
     </nav>
     <nav className="admin-quick" aria-label="Quick actions">
       <h2>{readOnly ? 'Quick links' : 'Quick actions'}</h2>{(readOnly ? shortcuts.slice(2) : shortcuts).map(([label, to, Icon]) =>
@@ -28,7 +40,7 @@ export function AdminSidebar({ endSession }: { endSession?: () => void }) {
       <span className="identity-icon"><UserRound size={18} aria-hidden="true" /></span>
       {endSession
         ? <div><strong>Studio staff preview</strong><button type="button" onClick={endSession}>End demo session</button></div>
-        : <div><strong>Public demo</strong><br /><Link to={paths.home}>Return to storefront</Link></div>}
+        : <div><strong>Public demo</strong><br /><Link to={"/"}>Return to storefront</Link></div>}
     </div>
   </aside>
 }

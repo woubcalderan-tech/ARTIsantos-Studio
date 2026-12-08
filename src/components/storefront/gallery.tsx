@@ -22,11 +22,11 @@ export function ArtworkGrid({ artworks }: { artworks: readonly Artwork[] }) {
   return <div className="artwork-grid">{artworks.map((artwork) => <ArtworkCard key={artwork.id} artwork={artwork} />)}</div>
 }
 
-export function CategoryCard({ number, title, description, media, label, to }: {
-  number: string; title: string; description: string; media: ArtworkMedia; label: string; to: string
+export function CategoryCard({ number, title, description, media, label, to, focalPoint }: {
+  number: string; title: string; description: string; media: ArtworkMedia; label: string; to: string; focalPoint?: string
 }) {
   return <article className="category-card">
-    <ArtworkImage {...media} loading="lazy" decoding="async" />
+    <ArtworkImage {...media} loading="lazy" decoding="async" style={{ objectPosition: focalPoint }} />
     <div className="category-card-copy">
       <span className="category-card-number" aria-hidden="true">{number}</span>
       <h3>{title}</h3>

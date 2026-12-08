@@ -9,8 +9,6 @@ export const paths = {
   login: '/login', register: '/register', account: '/account',
   customerOrders: '/account/orders', favorites: '/account/favorites',
   privacy: '/privacy', terms: '/terms', shipping: '/shipping-returns',
-  admin: '/admin', adminDemo: '/admin-demo', catalog: '/admin/catalog', orders: '/admin/orders',
-  customers: '/admin/customers', finance: '/admin/finance', settings: '/admin/settings',
   fallback: '*',
 } as const
 
@@ -20,4 +18,3 @@ export const commissionInquiryPath = paths.inquiries + '?subject=bespoke-commiss
 
 export const artworkPath = (slug: string) => generatePath(paths.artwork, { slug })
 export const collectionPath = (slug: string) => generatePath(paths.collection, { slug })
-export const demoAdminPath = (path: string) => paths.adminDemo + path.slice(paths.admin.length)

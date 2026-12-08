@@ -1,18 +1,18 @@
 import { useId, useRef, useState, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { ArtworkMedia } from '../../domain/types/studio'
+import type { TemplateMediaReference } from '../../domain/contracts/template-content'
 import { IconButton } from '../ui/primitives'
 import { ArtworkImage } from './ArtworkImage'
 
-type WorkshopImage = ArtworkMedia & { focalPoint?: string }
-
 export function WorkshopImageCarousel({ title, images }: {
-  title: string; images: readonly [WorkshopImage, ...WorkshopImage[]]
+  title: string; images: readonly TemplateMediaReference[]
 }) {
   const [index, setIndex] = useState(0)
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const viewportId = useId()
   const active = images[index] ?? images[0]
+
+  if (!active) return null
 
   function step(delta: number) {
     setIndex((current) => (current + images.length + delta) % images.length)
@@ -43,9 +43,9 @@ export function WorkshopImageCarousel({ title, images }: {
     <div className="workshop-viewport" id={viewportId}
       onPointerDown={startSwipe} onPointerUp={finishSwipe}
       onPointerCancel={() => { gesture.current = null }}>
-      {images.map(({ focalPoint, ...image }) =>
-        <ArtworkImage key={image.src} {...image} loading="lazy" decoding="async"
-          data-active={image.src === active.src} aria-hidden={image.src !== active.src}
+      {images.map(({ id, focalPoint, ...image }) =>
+        <ArtworkImage key={id} {...image} loading="lazy" decoding="async"
+          data-active={id === active.id} aria-hidden={id !== active.id}
           style={{ objectPosition: focalPoint }} />,
       )}
     </div>

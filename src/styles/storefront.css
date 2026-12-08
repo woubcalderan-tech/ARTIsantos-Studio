@@ -668,3 +668,9 @@
 @media (860px < width <= 1080px) {
   .workshop-copy { padding-inline: 8px; }
 }
+
+.home-hero-copy, .home-collections, .featured-copy, .craftsmanship,
+.home-closing, .store-announcement, .store-nav, .store-footer {
+  overflow-wrap: anywhere;
+}
+.studio-preview-selected { outline: 3px solid #c38728; outline-offset: -3px; }

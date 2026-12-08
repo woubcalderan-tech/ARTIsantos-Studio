@@ -1,7 +1,8 @@
-import { localArtworkMedia } from '../../lib/artwork-media'
+import type { TemplateMediaReference } from '../../domain/contracts/template-content'
+import { localArtworkMedia } from '../../lib/artwork-media.ts'
 
-function photo(name: string, alt: string, focalPoint?: string) {
-  return { ...localArtworkMedia(name), alt, focalPoint }
+function photo(name: string, alt: string, focalPoint?: string): TemplateMediaReference {
+  return { id: name, ...localArtworkMedia(name), alt, focalPoint }
 }
 
 export const workshops = [

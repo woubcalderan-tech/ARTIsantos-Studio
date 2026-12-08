@@ -1,5 +1,7 @@
 # ARTIsantos Studio
 
+The Storefront and Admin Central have independent builds and loopback development servers. See [deployment architecture](docs/deployment-architecture.md), [Hostinger setup](docs/hostinger-deployment.md), and [production prerequisites](docs/production-readiness.md).
+
 ARTIsantos Studio is a desktop-first application foundation for a premium handmade art boutique. It contains a public storefront and a separate Admin Central workspace.
 
 ## Local development
@@ -8,10 +10,10 @@ Use Node.js 22.22.2 or newer in the 22 series, 24.15.0 or newer in the 24 series
 
 ```sh
 npm ci
-npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
+npm run dev:all
 ```
 
-Open [Storefront](http://127.0.0.1:5180/), [Shop](http://127.0.0.1:5180/shop), [Collections](http://127.0.0.1:5180/collections) or [Admin Central](http://127.0.0.1:5180/admin). Choose **Start development demo** to review Admin Central and **End demo session** in the sidebar to close it. This tab-scoped demonstration is available in Vite development on a loopback host. Build preview denies admin access.
+Open [Storefront](http://127.0.0.1:5190/), [Shop](http://127.0.0.1:5190/shop), [Collections](http://127.0.0.1:5190/collections) or [Admin Central](http://127.0.0.1:5191/). Choose **Start development demo** in Admin Central. The working draft stays in the local editor tab. To launch just one application, run `npm run dev:storefront` or `npm run dev:admin`.
 
 ## Checks and build
 
@@ -19,23 +21,24 @@ Open [Storefront](http://127.0.0.1:5180/), [Shop](http://127.0.0.1:5180/shop), [
 npm run lint
 npm run typecheck
 npm run test
-npm run build
+npm run build:all
+npm run audit:packages
 npx playwright install chromium
 npm run test:browser
 ```
 
-Playwright manages the development server on port 5180 and the built preview on port 4180. Run the suite with both ports free. To serve the built output manually, run `npm run preview -- --host 127.0.0.1 --port 4180 --strictPort`.
+Playwright starts the combined fixture on 5180, the two independent dev apps on 5190 and 5191, and the static packages on 4180 and 4181. Run the suite with those ports free. The individual builds write to `dist/storefront/` and `dist/admin/`.
 
 ## GitHub Pages preview
 
-The [storefront preview](https://woubcalderan-tech.github.io/ARTIsantos-Studio/) includes a [read-only Admin Central demo](https://woubcalderan-tech.github.io/ARTIsantos-Studio/admin-demo/) with fictional records. The Pages workflow validates pushes to `main` and publishes the Pages build. Preview pages carry `noindex, nofollow`.
+The [storefront preview](https://woubcalderan-tech.github.io/ARTIsantos-Studio/) includes a [read-only Admin Central demo](https://woubcalderan-tech.github.io/ARTIsantos-Studio/admin-demo/) with fictional records. The Pages workflow validates and publishes only when manually dispatched from `main`. Preview pages carry `noindex, nofollow`.
 
 ```sh
 npm run build:pages
 npm run test:pages
 ```
 
-The Pages smoke tests use a local static server by default. Set `PAGES_URL` to a deployed base URL ending with a slash to test that deployment. Standard `npm run build` stays at the domain root for future hosting. A future root host needs an SPA fallback for direct app routes.
+The Pages smoke tests use `dist/pages/` and a local static server by default. Set `PAGES_URL` to a deployed base URL ending with a slash to test that deployment.
 
 ## Scope
 

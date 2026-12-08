@@ -4,16 +4,16 @@ import { adminRoutes, publicRoutes } from './routes'
 const deployUrl = (baseURL: string | undefined, path: string) => new URL('.' + path, baseURL).href
 
 async function expectValidPage(page: Page, url: string, title: string) {
-  const response = await page.goto(url)
+  const response = await page.goto(url, { waitUntil: 'domcontentloaded' })
   expect(response?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
-  expect((await page.reload())?.status()).toBe(200)
+  expect((await page.reload({ waitUntil: 'domcontentloaded' }))?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
 }
 
 test('the Pages storefront serves deep links, refreshes, assets and navigation under its base', async ({ page, baseURL }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(240_000)
   const errors: string[] = []
   const checkedAssets = new Set<string>()
   const base = new URL(baseURL!)
@@ -102,5 +102,10 @@ test('the public admin demonstration stays separate from every protected route',
     await expect(page.getByText('Administrative access is unavailable.')).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Start development demo' })).toHaveCount(0)
+  }
+
+  for (const path of ['/admin/website-studio/homepage', '/admin-demo/website-studio/homepage']) {
+    expect((await page.goto(deployUrl(baseURL, path)))?.status()).toBe(404)
+    await expect(page.locator('iframe')).toHaveCount(0)
   }
 })

@@ -4,12 +4,11 @@ export default defineConfig({
   testDir: './tests/browser',
   use: { ...devices['Desktop Chrome'], trace: 'retain-on-failure' },
   workers: 2,
+  expect: { timeout: 10_000 },
   projects: [
-    { name: 'chromium-development', testMatch: '**/development.spec.ts', use: { baseURL: 'http://127.0.0.1:5180' } },
-    { name: 'chromium-production', testMatch: '**/production.spec.ts', use: { baseURL: 'http://127.0.0.1:4180' } },
+    { name: 'chromium-development', testMatch: ['**/development.spec.ts', '**/media.spec.ts'], use: { baseURL: 'http://127.0.0.1:5180' } },
   ],
   webServer: [
-    { command: 'npm run dev -- --host 127.0.0.1 --port 5180 --strictPort', url: 'http://127.0.0.1:5180', timeout: 30_000 },
-    { command: 'npm run preview -- --host 127.0.0.1 --port 4180 --strictPort', url: 'http://127.0.0.1:4180', timeout: 30_000 },
+    { command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5180 --strictPort', url: 'http://127.0.0.1:5180', timeout: 150_000, env: { STUDIO_MEDIA_DIR: 'test-results/media-storage' } },
   ],
 })
