@@ -31,6 +31,7 @@ for (const application of ['storefront', 'admin']) {
     const bytes = await readFile(file)
     const text = bytes.toString()
     assert.doesNotMatch(text, /127\.0\.0\.1|localhost:\d+|@vite\/client|\/node_modules\/|studio_media_session|artisantos:dev-admin|Start development demo|sb_secret_[A-Za-z0-9_-]{12,}|SUPABASE_SERVICE_ROLE_KEY|-----BEGIN [A-Z ]*PRIVATE KEY-----/)
+    assert.doesNotMatch(text, /current_studio_staff_access|artisantos:staging-staff|Staff email/)
     if (extname(file) === '.js') {
       javascript += bytes.length
       zippedJavaScript += gzipSync(bytes).length

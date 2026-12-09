@@ -7,7 +7,10 @@ import { defineStudioEnvironment, resolveStudioEnvironment } from './build/studi
 export default defineConfig((env) => {
   const environment = resolveStudioEnvironment(env)
   return {
-    define: defineStudioEnvironment(environment),
+    define: {
+      ...defineStudioEnvironment(environment),
+      __STUDIO_STAFF_AUTH__: JSON.stringify(environment.target === 'staging'),
+    },
     base: '/',
     cacheDir: 'node_modules/.vite-admin',
     optimizeDeps: { entries: ['admin.entry.html'] },

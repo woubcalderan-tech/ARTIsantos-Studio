@@ -24,11 +24,15 @@ test('built storefront fails closed without hosted data on direct navigation and
 
 test('built admin denies all departments even with a leftover demo session', async ({ page }) => {
   const origin = 'http://127.0.0.1:4181'
-  await page.addInitScript(() => sessionStorage.setItem('artisantos:dev-admin', 'active'))
+  await page.addInitScript(() => {
+    sessionStorage.setItem('artisantos:dev-admin', 'active')
+    sessionStorage.setItem('artisantos:staging-staff:session', JSON.stringify({ active: true, role: 'owner' }))
+  })
   for (const path of [...adminRoutes.map(([route]) => route.slice('/admin'.length) || '/'), '/login', '/website-studio/homepage', '/website-studio/media']) {
     expect((await page.goto(origin + path))?.status()).toBe(200)
     await expect(page.getByText('Administrative access is unavailable.')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Start development demo' })).toHaveCount(0)
+    await expect(page.getByLabel('Staff email')).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: 'Admin navigation' })).toHaveCount(0)
     await page.reload()
     await expect(page.getByText('Administrative access is unavailable.')).toBeVisible()

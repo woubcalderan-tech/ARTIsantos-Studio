@@ -17,6 +17,8 @@ A4.0 prepares static packages and local development. Production editing, durable
 
 S1.0 configures the shared browser client and verifies public staging reachability. Independent hosted storefront builds show an unavailable state pending real data adapters. See the [Supabase environment setup](../supabase/README.md).
 
+S1.1 prepares staging-only staff sign-in and the database authorization migration. Production Admin access remains closed. The staging migration, account provisioning and live verification have separate approval steps. See [staff authentication](staff-authentication.md) and [Supabase setup](supabase-setup.md).
+
 Use per-origin administrator sessions and explicit allowed auth redirects. Do not grant administrative roles to customer accounts by default. Issue short-lived authentication and test RLS for anonymous, customer and staff requests even if the subdomain or UI is bypassed. The current frontend route gate is a development boundary. Search-engine exclusion is independent of authorization.
 
 ## Media and content transition

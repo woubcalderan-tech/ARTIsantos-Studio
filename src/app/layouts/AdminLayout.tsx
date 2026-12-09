@@ -21,23 +21,30 @@ function useWorkspaceFocus(active: boolean) {
   return main
 }
 
-function AdminWorkspace({ main, endSession }: { main: RefObject<HTMLElement | null>; endSession?: () => void }) {
+function AdminWorkspace({ main, endSession, staff = false }: {
+  main: RefObject<HTMLElement | null>; endSession?: () => void; staff?: boolean
+}) {
   const readOnly = !endSession
   const editorMatch = useMatch(adminPath(adminPaths.studioHomepage))
   const mediaMatch = useMatch(adminPath(adminPaths.studioMedia))
-  const editor = import.meta.env.DEV && !readOnly && Boolean(editorMatch || mediaMatch)
+  const editor = import.meta.env.DEV && !readOnly && !staff && Boolean(editorMatch || mediaMatch)
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1150)
   return <div className={'admin-layout' + (editor ? ' studio-workspace' : '')} data-sidebar={editor ? sidebarOpen : undefined}>
     <a className="skip-link" href="#admin-main">Skip to workspace</a>
-    <AdminSidebar endSession={endSession} hidden={editor && !sidebarOpen} />
+    <AdminSidebar endSession={endSession} hidden={editor && !sidebarOpen} staff={staff} />
     <div className="admin-content">
       {readOnly && <aside className="preview-banner"><strong>Development preview</strong><span>Read-only Admin Central demo with fictional data</span></aside>}
-      {!editor && <AdminTopbar readOnly={readOnly} />}
+      {!editor && (staff ? <header className="admin-topbar"><strong>Staging workspace</strong></header> : <AdminTopbar readOnly={readOnly} />)}
       <main id="admin-main" tabIndex={-1} ref={main} className={editor ? 'studio-main' : 'admin-workspace'}>
         <Outlet context={editor ? { sidebarOpen, toggleSidebar: () => setSidebarOpen((open) => !open) } : undefined} />
       </main>
     </div>
   </div>
+}
+
+export function StaffWorkspace({ endSession }: { endSession: () => void }) {
+  const main = useWorkspaceFocus(true)
+  return <AdminWorkspace main={main} endSession={endSession} staff />
 }
 
 export function AdminLayout({ login = false }: { login?: boolean }) {

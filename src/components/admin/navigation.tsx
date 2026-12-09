@@ -11,7 +11,7 @@ const shortcuts = [
   ['View orders', adminPaths.orders, ArrowUpRight], ['View reports', adminPaths.finance, ArrowUpRight],
 ] as const
 
-export function AdminSidebar({ endSession, hidden }: { endSession?: () => void; hidden?: boolean }) {
+export function AdminSidebar({ endSession, hidden, staff = false }: { endSession?: () => void; hidden?: boolean; staff?: boolean }) {
   const studioMatch = useMatch(adminPath(adminPaths.websiteStudio) + '/*')
   const [expanded, setExpanded] = useState<boolean | null>(null)
   const studioOpen = expanded ?? Boolean(studioMatch)
@@ -21,8 +21,8 @@ export function AdminSidebar({ endSession, hidden }: { endSession?: () => void; 
     <NavLink className="admin-brand" to={pathFor(adminPaths.admin)}><Layers3 size={27} aria-hidden="true" /><span>Admin Central</span></NavLink>
     <nav className="admin-nav" aria-label="Admin navigation">
       <NavLink to={pathFor(adminPaths.admin)} end><LayoutGrid size={18} aria-hidden="true" />Dashboard</NavLink>
-      {departments.map(({ path, label, icon: Icon }) => <NavLink key={path} to={pathFor(path)}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
-      {import.meta.env.DEV && !readOnly && <div className="admin-studio-nav">
+      {!staff && departments.map(({ path, label, icon: Icon }) => <NavLink key={path} to={pathFor(path)}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
+      {import.meta.env.DEV && !readOnly && !staff && <div className="admin-studio-nav">
         <button type="button" aria-expanded={studioOpen} aria-controls="admin-studio-pages" onClick={() => setExpanded(!studioOpen)}>
           <WebsiteStudioIcon size={18} aria-hidden="true" /> Website Studio <ChevronDown size={14} aria-hidden="true" />
         </button>
@@ -31,15 +31,15 @@ export function AdminSidebar({ endSession, hidden }: { endSession?: () => void; 
         </div>
       </div>}
     </nav>
-    <nav className="admin-quick" aria-label="Quick actions">
+    {!staff && <nav className="admin-quick" aria-label="Quick actions">
       <h2>{readOnly ? 'Quick links' : 'Quick actions'}</h2>{(readOnly ? shortcuts.slice(2) : shortcuts).map(([label, to, Icon]) =>
         <NavLink key={label} to={pathFor(to)}><Icon size={17} aria-hidden="true" />{label}</NavLink>,
       )}
-    </nav>
+    </nav>}
     <div className="admin-identity">
       <span className="identity-icon"><UserRound size={18} aria-hidden="true" /></span>
       {endSession
-        ? <div><strong>Studio staff preview</strong><button type="button" onClick={endSession}>End demo session</button></div>
+        ? <div><strong>{staff ? 'Authorized staff' : 'Studio staff preview'}</strong><button type="button" onClick={endSession}>{staff ? 'Sign out' : 'End demo session'}</button></div>
         : <div><strong>Public demo</strong><br /><Link to={"/"}>Return to storefront</Link></div>}
     </div>
   </aside>

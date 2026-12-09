@@ -73,3 +73,8 @@ The local Media Library uses the development Admin Central boundary and the appr
 
 - The owner approved using `artisantos-studio-staging` in `us-west-1` and authorized local implementation, connectivity verification and a local checkpoint.
 - The separate environment selector, loopback fixture boundary, unavailable storefront state for hosted packages, and empty migration directory are implementation decisions. The existing Pages build remains an explicit fixture demo. Production project selection and all hosted schema changes require separate approval.
+
+### S1.1 staff authentication
+
+- The owner approved staging-only staff authentication and local preparation of the authorization migration. Hosted migration application and staff account provisioning each require explicit approval.
+- One role per staff member, a private permission map, a caller-scoped session-aware RPC, and tab-scoped Supabase session storage are staging implementation decisions. The production permission matrix, MFA and recovery remain subject to owner review.

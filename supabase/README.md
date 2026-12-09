@@ -1,11 +1,11 @@
-# S1.0 Supabase foundation
+# Supabase foundation
 
-Both Vite applications initialize the same browser client module. Each browser application has its own client instance. The client uses a public key with session persistence, refreshing and URL session detection disabled. The existing catalog, homepage and admin fixture adapters remain the local development data source. Hosted catalog and content adapters are future work.
+Both Vite applications share a browser client factory. The baseline client uses a public key with session persistence, refreshing and URL session detection disabled. S1.1 adds a dedicated authenticated client exclusively to staging Admin Central. The existing catalog, homepage and admin fixture adapters remain the local development data source. See [Supabase architecture](../docs/supabase-architecture.md).
 
 | Environment | Selection | Behavior |
 | --- | --- | --- |
 | Local development | Run `npm run dev:all` with the selector unset, or set `VITE_STUDIO_ENV=local` for Vite development | Loopback development uses deterministic fixtures and keeps the editor and Media Library. The Supabase client is optional. The supplied `.env.local` pair targets staging for connection checks. A local CLI API URL and its publishable key can be used for local stack work. |
-| Staging | Set `VITE_STUDIO_ENV=staging` and run `npm run build:all` or either independent build | Requires the publishable key and `https://vjgtuxvvoliazdqaqszc.supabase.co` for `artisantos-studio-staging` in `us-west-1`. The storefront shows the unavailable state until published data adapters exist. Admin Central remains locked. |
+| Staging | Set `VITE_STUDIO_ENV=staging` and run `npm run build:all` or either independent build | Requires the publishable key and `https://vjgtuxvvoliazdqaqszc.supabase.co` for `artisantos-studio-staging` in `us-west-1`. The storefront shows the unavailable state until published data adapters exist. Admin Central requires a real staff session and database authorization. |
 | Future production | Set `VITE_STUDIO_ENV=production` and provide the approved production project URL and publishable key in the build environment | Requires a distinct hosted project. An independent build without an explicit selector produces an unconfigured, fail-closed package and ignores the local connection pair. |
 | Existing Pages demo | Run `npm run build:pages` | Keeps the intentional fixture-backed preview and read-only admin demo independent of Supabase configuration. |
 
@@ -13,7 +13,7 @@ Use blank placeholders in the tracked `.env.example`. Vite build inputs can be s
 
 ## Local CLI and migrations
 
-Run `npm ci` and `npx supabase --version` from the repository root. The pinned CLI generated `supabase/config.toml`. Migration execution is enabled, seed execution is disabled and the migration directory is empty. With Docker running, use `npx supabase start` and `npx supabase migration list --local` to check the local stack.
+Run `npm ci` and `npx supabase --version` from the repository root. The pinned CLI generated `supabase/config.toml`. Migration execution is enabled and seed execution is disabled. With Docker running, use `npx supabase start` and `npx supabase migration list --local` to check the local stack. See the [S1.1 setup and approval gate](../docs/supabase-setup.md) for the staff migration.
 
 For approved schema work, create SQL with `npx supabase migration new <description>`, commit it under `supabase/migrations`, and test it with the local stack before requesting approval for a hosted migration. Local CLI cache and link state are ignored.
 

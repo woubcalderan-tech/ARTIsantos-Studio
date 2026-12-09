@@ -15,6 +15,30 @@ export interface AccountService {
 export interface AdminService {
   dashboard(): Promise<DashboardSnapshot>
 }
+
+export const staffPermissions = [
+  'admin.access', 'website.manage', 'media.manage', 'content.publish', 'catalog.manage',
+  'orders.manage', 'finance.read', 'tax.read', 'staff.manage',
+] as const
+
+export type StaffPermission = typeof staffPermissions[number]
+
+export interface StaffAccess {
+  role: 'owner' | 'developer_admin'
+  permissions: readonly StaffPermission[]
+}
+
+export type StaffAuthorization =
+  | { status: 'signed-out' | 'denied' | 'unavailable' }
+  | { status: 'authorized'; access: StaffAccess }
+
+export interface StaffAuthorizationService {
+  current(signal: AbortSignal): Promise<StaffAuthorization>
+}
+
+export function hasStaffPermission(access: StaffAccess, permission: StaffPermission) {
+  return access.permissions.includes(permission)
+}
 export interface StudioServices {
   catalog: CatalogService
   collections: CollectionService

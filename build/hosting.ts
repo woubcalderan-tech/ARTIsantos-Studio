@@ -7,7 +7,7 @@ export function hostingFiles(application: 'storefront' | 'admin'): Plugin {
       order: 'post',
       handler(_, bundle) {
         const forbidden = application === 'storefront'
-          ? /\/src\/(?:admin-main\.|features\/(?:admin|website-studio|media-library)\/|components\/admin\/|app\/(?:layouts\/AdminLayout|router\/admin-routes|providers\/demo-session)|data\/(?:fixtures\/admin\.|adapters\/admin-fixtures))/
+          ? /\/src\/(?:admin-main\.|features\/(?:admin|website-studio|media-library)\/|components\/admin\/|app\/(?:layouts\/AdminLayout|router\/(?:admin|staff)-routes|providers\/demo-session)|data\/(?:fixtures\/admin\.|adapters\/(?:admin-fixtures|staff-auth)))/
           : /\/src\/(?:components\/storefront\/|features\/(?:catalog|homepage|media-library)\/|features\/website-studio\/(?!navigation\.ts)|app\/(?:layouts\/StorefrontLayout|router\/storefront-routes)|data\/fixtures\/admin\.)/
         for (const chunk of Object.values(bundle)) {
           if (chunk.type !== 'chunk') continue
