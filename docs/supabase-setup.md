@@ -15,11 +15,10 @@ npx playwright test --config playwright.staff.config.ts
 
 For the isolated SQL assertions, install the tested PGlite version in a temporary directory with `npm install --prefix <temporary-directory> @electric-sql/pglite@0.6.3`. Run `node scripts/verify-staff-authorization.mjs <temporary-directory>/node_modules/@electric-sql/pglite/dist/index.js`. This executes the real migration and grants against disposable PostgreSQL with minimal compatibility objects for Supabase Auth. Hosted Auth, JWT validation and the PostgREST gateway require separate staging checks.
 
-## Hosted approval gate
+## Applied staging migration
 
-1. Check the linked reference and run `npx supabase migration list --linked` and `npx supabase db push --linked --dry-run`. The expected plan contains only `20261209160000_staff_authorization.sql`. Stop if the plan changes.
-2. Obtain explicit owner approval to apply that file to the designated staging project.
-3. After approval, run `npx supabase db push --linked` and review the interactive selection. Verify the migration history and RPC grants, then follow the separate [staff provisioning approval and steps](staff-authentication.md).
-4. Verify live browser sign-in, refresh, logout, anonymous/non-staff access, direct API grants, developer/owner permission differences and deactivation with an older session. Record the results before advancing.
+S1.1.1 applied the single approved migration `20261209160000_staff_authorization.sql`. Run `npx supabase migration list --linked` to verify timestamp `20261209160000` in both the local and remote columns. The migration seeds the permission matrix and leaves account creation to the trusted provisioning process.
 
-The migration records the permission matrix and creates no Auth users. It seeds no staff memberships.
+Public signup was disabled through the Management API by changing `disable_signup` to `true`. The live settings and a rejected signup request confirmed the change. To inspect it in the Dashboard, open the staging project and go to **Authentication → Sign In / Providers → User Signups**. Confirm **Allow new users to sign up** is off and the Email provider remains enabled. See [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration).
+
+Future hosted migrations require separate owner approval. Check the linked reference, inspect migration history, and review the full output of `npx supabase db push --linked --dry-run` before applying any newly authorized migration. Permanent onboarding has its own authorization and [staff provisioning steps](staff-authentication.md).

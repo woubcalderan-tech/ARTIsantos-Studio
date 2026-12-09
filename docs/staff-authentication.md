@@ -6,10 +6,10 @@ A session only starts the authorization check. Admin Central renders its workspa
 
 ## Provision the first two accounts
 
-Complete these steps only after approval to apply the migration and separate authorization to create accounts. A Supabase project administrator performs the steps in the designated staging project.
+S1.1.1 applied the staging migration and disabled public signup. A Supabase project administrator can follow these steps after receiving separate authorization to create the two permanent accounts. The temporary verification accounts were removed.
 
-1. In the staging Auth settings, verify that email/password sign-in is available and that public account signup is disabled before provisioning. Keep external delivery and production recovery redirects disabled.
-2. In **Authentication → Users**, create a distinct account for each authorized recipient. Verify the recipient’s email ownership through the agreed private process. If a temporary password is required, generate a unique random password through an approved password manager and deliver it privately. Keep passwords and personal addresses out of SQL, files, Git and chat.
+1. Open project `artisantos-studio-staging` (`vjgtuxvvoliazdqaqszc`). Under **Authentication → Sign In / Providers**, confirm **Allow new users to sign up** is off and **Email** is enabled. Keep the external delivery and production recovery settings outside this onboarding step.
+2. Open **Authentication → Users → Add user → Create new user**. Verify each recipient’s email ownership out of band. Create the Studio Owner and Developer admin separately using their verified email addresses and unique passwords generated in a password manager. Confirm each email only after verifying ownership. Share the initial credential through the approved private channel. Keep passwords and personal addresses out of SQL, files, Git and chat.
 3. Copy each user’s Auth UUID and cross-check it against the intended recipient. In the trusted staging SQL Editor, replace the UUID placeholders below. Review the assignment before executing. The insert fails on duplicate memberships so existing access cannot be silently changed.
 
 ```sql
@@ -20,7 +20,17 @@ values
 returning user_id, role, active;
 ```
 
-4. Have each recipient verify their own sign-in against the staging Admin Central preview. For denial tests, use a separately approved disposable Auth account with no staff membership.
+4. Verify that the returned rows contain exactly the two intended UUIDs, each with the intended role and `active = true`. Compare their assigned permissions with the matrix below. Have each recipient sign in to the staging Admin Central preview in a separate browser context and confirm that the workspace opens after authorization. [Permission matrix](authorization-architecture.md)
+
+```sql
+select staff.user_id, staff.role, staff.active,
+       array_agg(mapping.permission order by mapping.permission) as permissions
+from studio_private.staff_members as staff
+join studio_private.role_permissions as mapping on mapping.role = staff.role
+where staff.user_id in ('<verified-owner-auth-uuid>'::uuid, '<verified-developer-auth-uuid>'::uuid)
+group by staff.user_id, staff.role, staff.active
+order by staff.role;
+```
 
 ## Disable or recover access
 

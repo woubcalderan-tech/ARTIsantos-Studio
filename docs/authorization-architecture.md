@@ -19,3 +19,5 @@ The sole public entry point is `public.current_studio_staff_access()`. The zero-
 | `staff.manage` | Yes | |
 
 Only Admin Central access uses these permissions in S1.1. `staff.manage` grants no provisioning capability in the current application. Each future protected API or RLS policy must check fresh database authorization for its operation. The matrix is provisional for staging and remains subject to production owner approval.
+
+S1.1.1 verified the deployed grants and RLS in the staging catalog. Live PostgREST denied direct membership reads, membership creation, role updates and attempts to look up another caller through the RPC. The RPC returned nine permissions for Owner and three for Developer admin. It rejected a previously issued token after membership deactivation or Auth session revocation. [Hosted verification](S1.1-VERIFICATION.md)
