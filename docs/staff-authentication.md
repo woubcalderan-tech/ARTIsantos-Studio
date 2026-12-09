@@ -9,28 +9,72 @@ A session only starts the authorization check. Admin Central renders its workspa
 S1.1.1 applied the staging migration and disabled public signup. A Supabase project administrator can follow these steps after receiving separate authorization to create the two permanent accounts. The temporary verification accounts were removed.
 
 1. Open project `artisantos-studio-staging` (`vjgtuxvvoliazdqaqszc`). Under **Authentication → Sign In / Providers**, confirm **Allow new users to sign up** is off and **Email** is enabled. Keep the external delivery and production recovery settings outside this onboarding step.
-2. Open **Authentication → Users → Add user → Create new user**. Verify each recipient’s email ownership out of band. Create the Studio Owner and Developer admin separately using their verified email addresses and unique passwords generated in a password manager. Confirm each email only after verifying ownership. Share the initial credential through the approved private channel. Keep passwords and personal addresses out of SQL, files, Git and chat.
-3. Copy each user’s Auth UUID and cross-check it against the intended recipient. In the trusted staging SQL Editor, replace the UUID placeholders below. Review the assignment before executing. The insert fails on duplicate memberships so existing access cannot be silently changed.
+2. Open **Authentication → Users → Add user → Create new user**. Enter the account holder’s confirmed email. Have the holder generate and enter their own password privately on the trusted operator’s machine, with the operator retaining control of the dashboard session. Set **Auto Confirm User** only after verifying email ownership out of band, then select **Create user**. Avoid **Send invitation** while the invitation callback and email delivery remain unverified. If private entry is impractical, use the temporary credential procedure below before assigning staff access.
+3. Select the created user in **Authentication → Users**, confirm the email and confirmation state against the intended recipient, and copy the **User UID**. Perform the assignment only for the verified, authorized UUID. Run the corresponding statement in the staging SQL Editor. Each insert fails on duplicate membership so it cannot silently change existing access. Developer onboarding can proceed separately while the Owner is unavailable.
 
 ```sql
 insert into studio_private.staff_members (user_id, role, active)
-values
-  ('<verified-owner-auth-uuid>'::uuid, 'owner', true),
-  ('<verified-developer-auth-uuid>'::uuid, 'developer_admin', true)
+values ('<verified-developer-auth-uuid>'::uuid, 'developer_admin', true)
+returning user_id, role, active;
+
+insert into studio_private.staff_members (user_id, role, active)
+values ('<verified-owner-auth-uuid>'::uuid, 'owner', true)
 returning user_id, role, active;
 ```
 
-4. Verify that the returned rows contain exactly the two intended UUIDs, each with the intended role and `active = true`. Compare their assigned permissions with the matrix below. Have each recipient sign in to the staging Admin Central preview in a separate browser context and confirm that the workspace opens after authorization. [Permission matrix](authorization-architecture.md)
+4. Verify that the returned row contains the intended UUID, role and `active = true`. Run the query below for each UUID and compare the assigned permissions with the matrix. [Permission matrix](authorization-architecture.md)
 
 ```sql
 select staff.user_id, staff.role, staff.active,
        array_agg(mapping.permission order by mapping.permission) as permissions
 from studio_private.staff_members as staff
 join studio_private.role_permissions as mapping on mapping.role = staff.role
-where staff.user_id in ('<verified-owner-auth-uuid>'::uuid, '<verified-developer-auth-uuid>'::uuid)
+where staff.user_id = '<verified-auth-uuid>'::uuid
 group by staff.user_id, staff.role, staff.active
 order by staff.role;
 ```
+
+## Set a credential privately when remote
+
+If a holder cannot enter their chosen password at the dashboard, the trusted operator can create the confirmed Auth user with a unique temporary password and transfer it through an approved password manager. Leave staff membership unassigned while the holder replaces it. In a private PowerShell 7 terminal, the holder can make a fresh password sign-in and set their own password through Supabase Auth. Use the staging **publishable** key from the project’s **Connect** dialog or **Settings → API Keys**. The holder enters both passwords at masked prompts on their machine. The session and all credentials stay out of Git, chat and command output. [Supabase password change](https://supabase.com/docs/reference/javascript/auth-updateuser)
+
+```powershell
+& {
+  $auth = 'https://vjgtuxvvoliazdqaqszc.supabase.co/auth/v1'
+  $key = Read-Host 'Staging publishable key'
+  if ($key -notmatch '^sb_publishable_[A-Za-z0-9_-]+$') { throw 'Use the staging publishable key.' }
+  $email = Read-Host 'Your confirmed staging email'
+  $temporary = Read-Host 'Temporary password' -MaskInput
+  $chosen = Read-Host 'Your new password' -MaskInput
+  $headers = @{ apikey = $key }
+  try {
+    $session = Invoke-RestMethod -Method Post -Uri "$auth/token?grant_type=password" -Headers $headers -ContentType 'application/json' -Body (@{ email = $email; password = $temporary } | ConvertTo-Json -Compress) -TimeoutSec 20 -ErrorAction Stop
+    $headers.Authorization = 'Bearer ' + $session.access_token
+    $null = Invoke-RestMethod -Method Put -Uri "$auth/user" -Headers $headers -ContentType 'application/json' -Body (@{ password = $chosen } | ConvertTo-Json -Compress) -TimeoutSec 20 -ErrorAction Stop
+    'Password updated. Use your chosen password at staging Admin Central.'
+  } catch {
+    'Password change could not be confirmed. Ask the trusted operator for help.'
+  } finally {
+    if ($headers.Authorization) {
+      try {
+        $null = Invoke-RestMethod -Method Post -Uri "$auth/logout?scope=local" -Headers $headers -TimeoutSec 20 -ErrorAction Stop
+      } catch {
+        'Server sign-out could not be confirmed. Tell the trusted operator before staff access is assigned.'
+      }
+    }
+    Remove-Variable temporary, chosen, session, headers -ErrorAction SilentlyContinue
+  }
+}
+```
+
+## Verify each account with its holder
+
+Start staging Admin Central from the repo by setting `$env:VITE_STUDIO_ENV = 'staging'` in PowerShell and running `npm run dev:admin`. Open [the staging sign-in preview](http://127.0.0.1:5191/login). The account holder performs the sign-in in their own browser context.
+
+1. Sign in by email and password. Confirm that the Admin Central workspace appears only after the authorization check.
+2. In browser developer tools, filter **Network** for `current_studio_staff_access`. Reload and inspect only the response body. Confirm `staff_role` and the exact permission names against the database result. Share only the role, permission identifiers and result. Keep request headers, browser storage and session data private.
+3. Confirm the workspace reopens after reload. Visit `/finance` or `/orders` using Developer admin and confirm the workspace remains unavailable. Verify that the Developer response omits every Owner-only permission. Hosted publication is unavailable for both accounts.
+4. Select **Sign out**, confirm that the sign-in form returns, then sign in again. Open a separate private browser context at the Admin URL and confirm the anonymous visitor sees only the sign-in screen. Record the Developer and Owner results separately.
 
 ## Disable or recover access
 
