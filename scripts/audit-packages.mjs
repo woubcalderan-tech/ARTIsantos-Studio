@@ -35,7 +35,7 @@ for (const application of ['storefront', 'admin']) {
       javascript += bytes.length
       zippedJavaScript += gzipSync(bytes).length
     }
-    if (application === 'storefront') assert.doesNotMatch(text, /Administrative access is unavailable|Avery Stone|Admin Central demo|Homepage editor|\/admin(?:-demo|\/[a-z-]+)/)
+    if (application === 'storefront') assert.doesNotMatch(text, /The extraordinary awaits\.|Shop All Artwork|Administrative access is unavailable|Avery Stone|Admin Central demo|Homepage editor|\/admin(?:-demo|\/[a-z-]+)/)
     if (application === 'admin') assert.doesNotMatch(text, /The extraordinary awaits\.|Shop All Artwork|[a-z]+\/__studio-media\/upload|Avery Stone/)
   }
   if (application === 'admin') {

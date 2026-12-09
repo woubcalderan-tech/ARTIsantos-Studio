@@ -10,6 +10,6 @@ import './styles/admin.css'
 import './styles/website-studio.css'
 import './styles/media-library.css'
 
-mount(createBrowserRouter([
+mount(() => createBrowserRouter([
   ...storefrontRoutes(import.meta.env.MODE === 'pages' ? adminPaths.adminDemo : undefined), ...adminRoutes(), ...publicAdminDemo(),
-], { basename: import.meta.env.BASE_URL }))
+], { basename: import.meta.env.BASE_URL }), 'preview')

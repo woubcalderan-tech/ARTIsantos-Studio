@@ -61,4 +61,4 @@ Website Studio A3.4 adds the local persistent Media Library and integrates it wi
 
 The Storefront and Admin Central build separately from shared source. The approved storefront, local Website Studio, Homepage Editor, and Media Library are retained. The [deployment architecture](deployment-architecture.md) records the packages and verification. Both publishing workflows require separate manual dispatch.
 
-The next milestone is **S1.0 — Supabase Infrastructure Foundation**. See [production readiness](production-readiness.md) for the remaining backend and hosting requirements.
+**S1.0 — Supabase Infrastructure Foundation** establishes the shared client, environment boundaries and local migration tooling. See the [S1.0 verification report](S1.0-VERIFICATION.md) and [production readiness](production-readiness.md).

@@ -42,6 +42,6 @@ The Pages smoke tests use `dist/pages/` and a local static server by default. Se
 
 ## Scope
 
-A2.0 uses deterministic local fixtures, neutral placeholder media and read-only examples. Customer sign-in, favorites storage, checkout, order creation, payments, newsletter delivery and privileged admin workflows are deferred. The environment example documents future public Supabase settings. A2.0 needs no environment configuration.
+Local Vite development uses deterministic fixtures, neutral placeholder media and read-only examples. Customer sign-in, favorites storage, checkout, order creation, payments, newsletter delivery and privileged admin workflows are deferred. S1.0 adds optional local Supabase configuration and explicit hosted environments. See the [Supabase environment setup](supabase/README.md) and [verification report](docs/S1.0-VERIFICATION.md).
 
 See [architecture](docs/ARCHITECTURE.md), [route inventory](docs/ROUTES.md), [design system](docs/DESIGN-SYSTEM.md), [decisions](docs/DECISIONS.md), [milestones](docs/MILESTONES.md), [foundation verification](docs/A2.0-VERIFICATION.md) and [preview verification](docs/A2.1-VERIFICATION.md).

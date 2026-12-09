@@ -13,9 +13,9 @@ A4.0 prepares static packages and local development. Production editing, durable
 
 ## Configuration
 
-`.env.example` lists blank placeholders for `VITE_STOREFRONT_URL` and `VITE_ADMIN_URL`. The intended origins are `https://artisantosstudio.com` and `https://admin.artisantosstudio.com`. The Admin application uses the storefront URL for the outward link. The Admin URL is reserved for future authorized links or auth redirects. `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are reserved for the shared project. Treat every `VITE_` value as public. Place service-role credentials and backend secrets only in the server’s environment.
+`.env.example` lists blank placeholders for the application URLs, environment selector and public Supabase inputs. The intended origins are `https://artisantosstudio.com` and `https://admin.artisantosstudio.com`. The Admin application uses the storefront URL for the outward link. The Admin URL is reserved for future authorized links or auth redirects. Treat every `VITE_` value as public. Place service-role credentials and backend secrets only in the server’s environment.
 
-The next milestone is **S1.0 — Supabase Infrastructure Foundation**. It should establish the shared project and staging permissions before application persistence or production Admin access is enabled.
+S1.0 configures the shared browser client and verifies public staging reachability. Independent hosted storefront builds show an unavailable state pending real data adapters. See the [Supabase environment setup](../supabase/README.md).
 
 Use per-origin administrator sessions and explicit allowed auth redirects. Do not grant administrative roles to customer accounts by default. Issue short-lived authentication and test RLS for anonymous, customer and staff requests even if the subdomain or UI is bypassed. The current frontend route gate is a development boundary. Search-engine exclusion is independent of authorization.
 

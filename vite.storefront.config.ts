@@ -2,8 +2,10 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { hostingFiles } from './build/hosting.ts'
 import { privateMediaFiles, storageRoot } from './build/local-media-privacy.ts'
+import { defineStudioEnvironment, resolveStudioEnvironment } from './build/studio-environment.ts'
 
-export default defineConfig({
+export default defineConfig((env) => ({
+  define: defineStudioEnvironment(resolveStudioEnvironment(env)),
   base: '/',
   cacheDir: 'node_modules/.vite-storefront',
   optimizeDeps: { entries: ['index.html'] },
@@ -32,4 +34,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

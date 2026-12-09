@@ -13,7 +13,7 @@ src/
   styles/              Shared tokens and the two visual systems
 public/images/         Neutral local WebP placeholders
 tests/                 Vitest/RTL and Playwright suites
-supabase/              Future integration notes
+supabase/              Local Supabase CLI configuration and migrations
 docs/                  Architecture, decisions and A2.0 evidence
 ```
 
@@ -27,7 +27,7 @@ Money uses safe integer USD cents. Artwork publication, inventory and pricing ar
 
 Admin starts closed. In loopback development, users can opt into a tab-scoped demo through the access screen. The parent route gates the admin shell and the dashboard loader independently checks the session before requesting sample records. Build mode denies access even when a stale browser session marker exists. The fixture dashboard adapter is provided only in development. Customer routes have a distinct asynchronous account-service boundary. Its current implementation always returns an anonymous session.
 
-S1.0 is the next milestone for shared Supabase infrastructure. Production Auth and service adapters still require backend implementation. Postgres row-level security must enforce customer ownership and staff permissions. Private storage needs explicit policies and authorized signed URLs as appropriate. Trusted server code must authorize privileged operations and create audit events. Use private server environments for elevated credentials and payment secrets. Public catalog adapters should expose approved records and media only. Frontend gating is a navigation boundary. Server-side authorization must enforce data access independently.
+S1.0 supplies a shared Supabase client and explicit environment selection for both applications. Local loopback development and the explicit Pages demo retain their fixtures. Independent hosted builds fail closed until production Auth and data adapters are implemented. Postgres row-level security must enforce customer ownership and staff permissions. Private storage needs explicit policies and authorized signed URLs as appropriate. Trusted server code must authorize privileged operations and create audit events. Use private server environments for elevated credentials and payment secrets. Public catalog adapters should expose approved records and media only. Frontend gating is a navigation boundary. Server-side authorization must enforce data access independently.
 
 Order creation, stock reservations, webhook verification and idempotency, private inquiries, and fulfillment belong to later milestones. Both root-domain packages include an Apache SPA fallback. The runbook records the remaining Hostinger staging checks.
 

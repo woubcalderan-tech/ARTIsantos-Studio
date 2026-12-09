@@ -68,3 +68,8 @@ The configurable gallery order is limited to The Collections, Featured Collectio
 ### Website Studio A3.4
 
 The local Media Library uses the development Admin Central boundary and the approved four-area workspace mockup. The indexed filesystem adapter, Sharp processing, responsive width targets, and expiring draft-reference leases are implementation choices for the current loopback runtime. They do not approve a production storage provider or change the approved storefront design. The original repository paths remain canonical for legacy published references.
+
+### S1.0 Supabase foundation
+
+- The owner approved using `artisantos-studio-staging` in `us-west-1` and authorized local implementation, connectivity verification and a local checkpoint.
+- The separate environment selector, loopback fixture boundary, unavailable storefront state for hosted packages, and empty migration directory are implementation decisions. The existing Pages build remains an explicit fixture demo. Production project selection and all hosted schema changes require separate approval.

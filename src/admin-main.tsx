@@ -7,4 +7,4 @@ if (import.meta.env.DEV) {
   await Promise.all([import('./styles/website-studio.css'), import('./styles/media-library.css')])
 }
 
-mount(createBrowserRouter(adminRoutes(), { basename: import.meta.env.BASE_URL }))
+mount(() => createBrowserRouter(adminRoutes(), { basename: import.meta.env.BASE_URL }), 'admin')
